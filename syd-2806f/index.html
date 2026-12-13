@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>SYD-2806F 沥青软化点试验器 · 扫码实训系统</title>
+<style>
+
+  :root {
+    --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #64748b;
+    --brand: #0f4c81; --brand-light: #e0f2fe; --danger: #dc2626; --ok: #16a34a; --warn: #d97706;
+    --nav-h: 62px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    min-height: 100vh; overflow-x: hidden;
+  }
+  .app-shell {
+    max-width: 480px; margin: 0 auto; min-height: 100vh; background: var(--bg);
+    padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px);
+    box-shadow: 0 0 28px rgba(15, 23, 42, 0.08);
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 30; background: var(--brand); color: #fff;
+    padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .topbar-title { font-size: 14.5px; font-weight: 700; line-height: 1.25; }
+  .topbar-sub { font-size: 11px; opacity: 0.85; }
+  .audio-badge {
+    font-size: 11px; padding: 4px 9px; border-radius: 999px;
+    background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3);
+    color: #fff; cursor: pointer; white-space: nowrap;
+  }
+  .audio-badge.muted { background: rgba(220,38,38,0.85); }
+  .content { padding: 10px 12px 14px; }
+  .card {
+    background: var(--card); border-radius: 14px; padding: 12px; margin-bottom: 10px;
+    box-shadow: 0 1px 4px rgba(15,23,42,0.06);
+  }
+  .hidden { display: none !important; }
+  .subtitle-box {
+    background: #0f172a; color: #f8fafc; border-radius: 12px; padding: 12px 13px; margin-bottom: 10px;
+  }
+  .sub-meta {
+    display: flex; justify-content: space-between; font-size: 11.5px;
+    color: #93c5fd; margin-bottom: 6px; font-weight: 600;
+  }
+  .sub-text { font-size: 14px; line-height: 1.65; min-height: 64px; color: #f8fafc; }
+  .sub-progress-wrap { height: 5px; background: rgba(255,255,255,0.16); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+  .sub-progress { height: 100%; width: 0%; background: #38bdf8; transition: width 0.15s linear; }
+  .fallback-note { margin-top: 6px; font-size: 11px; color: #fde68a; }
+  .player-controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .btn {
+    border: none; border-radius: 9px; padding: 8px 12px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; background: #e2e8f0; color: var(--ink);
+  }
+  .btn-primary { background: var(--brand); color: #fff; }
+  .btn-ok { background: var(--ok); color: #fff; }
+  .btn-danger { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; }
+  .chapter-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-top: 9px; }
+  .pill {
+    flex: 0 0 auto; font-size: 11.5px; padding: 5px 10px; border-radius: 999px;
+    border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; cursor: pointer;
+  }
+  .pill.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .env-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .env-chip {
+    font-size: 12px; padding: 6px 10px; border-radius: 8px;
+    border: 1px solid #cbd5e1; background: #f8fafc; cursor: pointer;
+  }
+  .env-chip.active { background: var(--brand-light); border-color: var(--brand); color: var(--brand); font-weight: 700; }
+  .task-item {
+    display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px;
+    border-radius: 9px; border: 1px solid #e2e8f0; margin-bottom: 6px; font-size: 12.5px;
+  }
+  .task-item.done { background: #f0fdf4; border-color: #86efac; }
+  .cert-box {
+    border: 2px solid var(--brand); border-radius: 12px; padding: 13px;
+    background: linear-gradient(180deg, #f8fafc, #eff6ff); margin-top: 10px;
+    overflow-wrap: anywhere;
+  }
+  #stu-name, #stu-id { min-width: 0; width: 100%; }
+  .scope-note { font-size: 11.5px; line-height: 1.5; margin: 0 0 9px; color: #475569; }
+  .manual-table { table-layout: fixed; width: 100%; border-collapse: collapse; font-size: 12px; margin: 8px 0; }
+  .manual-table th, .manual-table td { border: 1px solid #cbd5e1; padding: 6px; text-align: center; }
+  .manual-table th { background: #f1f5f9; }
+  .manual-table input { width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; padding: 4px; text-align: center; font-size: 12px; }
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 480px; height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom); background: #ffffff;
+    border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(4, 1fr); z-index: 40;
+  }
+  .nav-item {
+    border: none; background: transparent; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 2px; font-size: 11px; color: var(--muted); cursor: pointer;
+  }
+  .nav-item .ico { font-size: 18px; line-height: 1; }
+  .nav-item.active { color: var(--brand); font-weight: 700; }
+  .hl-ring { outline: 3px solid #ef4444 !important; outline-offset: 2px; }
+  @media print {
+    @page { size: A4; margin: 15mm; }
+    .topbar, .bottom-nav, #panel-video, #panel-sim, #panel-exam, #gauge-container, .no-print { display: none !important; }
+    #panel-manual { display: block !important; }
+    body, html, .app-shell { max-width: none; min-height: auto; background: white; box-shadow: none; padding: 0; }
+    .card { box-shadow: none; break-inside: avoid; padding-inline: 0; }
+    #panel-manual ol, #panel-manual table, #panel-manual input { font-size: 11pt !important; }
+  }
+
+  .sp-wrap { background: #e2e8f0; border: 2px solid #cbd5e1; border-radius: 14px; padding: 10px; }
+  .beaker-stage {
+    position: relative; height: 185px; background: #0f172a; border-radius: 10px; overflow: hidden;
+    border: 2px solid #475569; margin-bottom: 10px;
+  }
+  .beaker {
+    position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+    width: 190px; height: 148px; border: 2px solid rgba(255,255,255,0.65); border-top: none;
+    border-radius: 0 0 14px 14px; background: rgba(56, 189, 248, 0.22);
+    transition: background 0.4s;
+  }
+  .beaker.glycerin { background: rgba(251, 191, 36, 0.24); }
+  .ring-plate {
+    position: absolute; top: 44px; left: 16px; right: 16px; height: 5px; background: #cbd5e1;
+  }
+  .drop-plate {
+    position: absolute; bottom: 26px; left: 16px; right: 16px; height: 4px; background: #94a3b8;
+  }
+  .drop-label {
+    position: absolute; left: 50%; transform: translateX(-50%); bottom: 50px; font-size: 10px; color: #fde68a;
+  }
+  .ball-col {
+    position: absolute; top: 44px; width: 22px; display: flex; flex-direction: column; align-items: center;
+  }
+  .ball-col.left { left: 44px; }
+  .ball-col.right { right: 44px; }
+  .asphalt-sag {
+    width: 12px; height: 6px; background: #111827; border-radius: 0 0 8px 8px; transition: height 0.14s linear;
+  }
+  .steel-ball {
+    width: 14px; height: 14px; border-radius: 50%; margin-top: -8px;
+    background: radial-gradient(circle at 35% 35%, #f8fafc, #64748b);
+    border: 1px solid #1e293b;
+  }
+  .stir-bar {
+    position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%);
+    width: 34px; height: 7px; border-radius: 99px; background: #f8fafc;
+  }
+  .stir-bar.spin { animation: stirSpin 0.45s linear infinite; }
+  @keyframes stirSpin { 0%,100%{ width: 34px; } 50%{ width: 10px; } }
+  .sp-panel { background: #1e293b; color: #f8fafc; border-radius: 10px; padding: 10px; }
+  .sp-meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+  .sp-m { background: #09090b; border: 1px solid #334155; border-radius: 7px; padding: 6px; text-align: center; font-family: "Consolas", monospace; }
+  .sp-m .v { font-size: 16px; font-weight: 800; color: #4ade80; }
+  #m-rate { font-size: 14px; white-space: nowrap; }
+  .sp-m .l { font-size: 10px; color: #94a3b8; }
+  .sp-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .spb {
+    height: 38px; border-radius: 7px; border: 1px solid #475569; background: #334155;
+    color: #fff; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .spb.on { background: #15803d; border-color: #22c55e; }
+  .spb.heat { background: #b91c1c; border-color: #ef4444; }
+  @media screen and (max-width:480px) {
+    .scope-note { margin-bottom: 6px; line-height: 1.4; }
+    .subtitle-box { padding: 9px 12px; margin-bottom: 7px; }
+    .sub-text { line-height: 1.5; }
+    #panel-video .card { padding: 9px; margin-bottom: 7px; }
+    .player-controls { gap: 5px; }
+    .player-controls .btn { font-size: 12px; padding: 8px 6px; }
+    .player-controls label { display: flex; align-items: center; white-space: nowrap; }
+    .chapter-pills { margin-top: 6px; padding-bottom: 0; }
+    #panel-video:not(.hidden) ~ #gauge-container .sp-panel > div:first-child { display: none; }
+    #panel-video:not(.hidden) ~ #gauge-container .spb { height: 31px; }
+    #panel-video:not(.hidden) ~ #gauge-container .sp-wrap { padding: 7px; }
+    #panel-video:not(.hidden) ~ #gauge-container .beaker-stage { height: 173px; margin-bottom: 7px; }
+    #panel-video:not(.hidden) ~ #gauge-container .beaker { bottom: 7px; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div>
+      <div class="topbar-title">SYD-2806F 沥青软化点试验器</div>
+      <div class="topbar-sub">上海昌吉 · 环球法课堂仿真</div>
+    </div>
+    <button id="btn-mute" class="audio-badge" type="button">🔊 语音开</button>
+  </header>
+
+  <main class="content">
+    <p class="scope-note">原课件引用（已废止）：JTG E20—2011（T 0606）。仅供课堂仿真，正式试验请按现行 JTG 3410—2025 和厂家说明书执行。</p>
+    <section id="panel-video">
+      <div class="subtitle-box">
+        <div class="sub-meta"><span id="vid-chapter">一、仪器认知与环球法原理</span><span id="vid-step-counter">1 / 8</span></div>
+        <div id="vid-subtitle" class="sub-text">点击下方“开始播放”观看 SYD-2806F 环球法软化点升温与落球检测演示。</div>
+        <div class="sub-progress-wrap"><div id="vid-progress" class="sub-progress"></div></div>
+        <div id="vid-fallback-note" class="fallback-note hidden"></div>
+      </div>
+      <div class="card">
+        <div class="player-controls">
+          <button id="btn-play" class="btn btn-primary" type="button">▶ 开始播放</button>
+          <button id="btn-prev" class="btn btn-sm" type="button">上一节</button>
+          <button id="btn-next" class="btn btn-sm" type="button">下一节</button>
+          <select id="sel-rate" class="btn btn-sm"><option value="0.85">0.85x</option><option value="1" selected>1.0x</option><option value="1.15">1.15x</option></select>
+          <label style="font-size:12px;color:#475569;"><input id="chk-pause-ch" type="checkbox" /> 节末停顿</label>
+        </div>
+        <div id="chapter-pills" class="chapter-pills"></div>
+      </div>
+    </section>
+
+    <section id="panel-sim" class="card hidden">
+      <div style="font-size:13px;font-weight:700;">沥青试样选择（仿真自动加速升温）</div>
+      <div class="env-row" id="env-chips">
+        <button class="env-chip active" data-sample="70#" type="button">70# 基质沥青 (~47.5℃ 水浴)</button>
+        <button class="env-chip" data-sample="sbs" type="button">SBS 改性沥青 (~68.5℃ 水浴)</button>
+        <button class="env-chip" data-sample="high" type="button">高软化点沥青 (~88.0℃ 甘油)</button>
+      </div>
+    </section>
+
+    <section id="panel-exam" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div style="font-size:14px;font-weight:700;">学生实操闯关考核（共 5 关）</div>
+        <span id="exam-score-tag" style="font-size:12px;font-weight:700;color:var(--brand);">得分：0 / 100</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <input id="stu-name" placeholder="姓名" style="padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px;" />
+        <input id="stu-id" placeholder="学号" style="padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px;" />
+      </div>
+      <div id="exam-tasks"></div>
+      <div id="exam-cert" class="cert-box hidden"></div>
+    </section>
+
+    <section id="gauge-container" class="card" style="padding:10px;">
+      <div class="sp-wrap">
+        <div id="beaker-stage" class="beaker-stage">
+          <div id="beaker" class="beaker">
+            <div class="ring-plate"></div>
+            <div class="ball-col left"><div id="sag-l" class="asphalt-sag"></div><div class="steel-ball"></div></div>
+            <div class="ball-col right"><div id="sag-r" class="asphalt-sag"></div><div class="steel-ball"></div></div>
+            <div class="drop-label">↕ 25.4mm</div>
+            <div class="drop-plate"></div>
+            <div id="stir-bar" class="stir-bar"></div>
+          </div>
+          <div id="sp-badge" style="position:absolute;top:8px;left:10px;font-size:11px;color:#e2e8f0;">水浴 (≤80℃) · 未开机</div>
+        </div>
+
+        <div id="sp-panel" class="sp-panel">
+          <div style="text-align:center;font-size:12px;font-weight:700;margin-bottom:7px;">SYD-2806F 沥青软化点试验器 · 上海昌吉</div>
+          <div class="sp-meters">
+            <div class="sp-m"><div class="l">实时浴温</div><div id="m-temp" class="v">--.-℃</div></div>
+            <div class="sp-m"><div class="l">升温速率</div><div id="m-rate" class="v">0.0℃/min</div></div>
+            <div class="sp-m"><div class="l">软化点均值</div><div id="m-avg" class="v">--.-℃</div></div>
+          </div>
+          <div class="sp-btns">
+            <button id="btn-power" class="spb" type="button">电源</button>
+            <button id="btn-medium" class="spb" type="button">介质:水浴</button>
+            <button id="btn-stir" class="spb" type="button">磁力搅拌</button>
+            <button id="btn-soak" class="spb" type="button">保温15分</button>
+            <button id="btn-heat" class="spb" type="button">加热启动</button>
+            <button id="btn-reset" class="spb" type="button">复位</button>
+          </div>
+          <div id="sp-log" style="margin-top:8px;font-size:11.5px;color:#cbd5e1;background:#0f172a;padding:6px 8px;border-radius:6px;">
+            步骤：1.开电源 → 2.选水/甘油介质 → 3.开磁力搅拌 → 4.保温15分 → 5.加热启动等待双球落底。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-manual" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3 style="margin:0;font-size:15px;">SYD-2806F 沥青软化点试验操作规程</h3>
+          <button class="btn btn-sm btn-primary no-print" onclick="window.print()" type="button">打印 A4 纸质版</button>
+        </div>
+        <svg viewBox="0 0 332 110" role="img" aria-label="环球法示意图：两颗定位钢球随沥青下坠，触及试样环下方 25.4 毫米的承板" style="display:block;width:100%;max-width:400px;margin:10px auto">
+          <path d="M8 4V100H178V4" stroke="#476382" stroke-width="2" fill="#e0f2fe"/>
+          <path d="M23 26H163 M23 84H163" stroke="#476382" stroke-width="5"/>
+          <path d="M54 28V68 M120 28V68" stroke="#24364c" stroke-width="8" stroke-dasharray="3 3"/>
+          <g fill="#526a83"><circle cx="54" cy="16" r="8"/><circle cx="120" cy="16" r="8"/></g>
+          <g fill="#fff" stroke="#526a83"><circle cx="54" cy="73" r="8"/><circle cx="120" cy="73" r="8"/></g>
+          <path d="M130 16H202 M163 26H193V84H163 M193 55H202" fill="none" stroke="#0f4c81"/>
+          <g font-size="12" fill="#163859"><text x="206" y="16">钢球与试样环</text><text x="206" y="58">下坠 25.4 mm</text><text x="206" y="88">触底时记录温度</text></g>
+        </svg>
+        <ol style="font-size:12.5px;line-height:1.7;padding-left:18px;margin:0;">
+          <li><strong>介质选择</strong>：预计软化点 ≤80℃ 用蒸馏水（起始 5℃±0.5℃）；＞80℃ 用甘油（起始 32℃±1℃）。</li>
+          <li><strong>恒温与搅拌</strong>：试样环浸入恒温浴中保持 <strong>15 min</strong>，必须开启<strong>磁力搅拌</strong>保证浴温均匀。</li>
+          <li><strong>放球与控温升温</strong>：放上 3.5g 钢球并启动加热，3 min 后升温速率稳定控制在 <strong>5.0±0.5 ℃/min</strong>。</li>
+          <li><strong>落球读数</strong>：记录两球分别触及下方 <strong>25.4 mm</strong> 底板时的温度 T1、T2。</li>
+          <li><strong>允许差与修约</strong>：水浴两球温差 ≤1.0℃（甘油浴 ≤2.0℃），取均值修约至 <strong>0.5℃</strong>。</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h4 style="margin:0 0 6px;font-size:14px;">随堂双球软化点记录表（自动修约至 0.5℃）</h4>
+        <label style="font-size:12px;">试验介质
+          <select id="sp-bath" class="btn btn-sm"><option value="water">水浴（允许差 1.0℃）</option><option value="glycerin">甘油浴（允许差 2.0℃）</option></select>
+        </label>
+        <table class="manual-table">
+          <thead><tr><th>左球 T1 (℃)</th><th>右球 T2 (℃)</th><th>温差 (℃)</th><th>最终软化点 (℃)</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><input id="sp-t1" type="number" step="0.1" inputmode="decimal" aria-label="左球触底温度" placeholder="47.4" /></td>
+              <td><input id="sp-t2" type="number" step="0.1" inputmode="decimal" aria-label="右球触底温度" placeholder="47.9" /></td>
+              <td id="sp-diff">—</td>
+              <td id="sp-final" style="font-weight:700;color:var(--brand);">—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="video" type="button"><span class="ico">🎬</span><span>教学视频</span></button>
+    <button class="nav-item" data-tab="sim" type="button"><span class="ico">🎛️</span><span>真机仿真</span></button>
+    <button class="nav-item" data-tab="exam" type="button"><span class="ico">📝</span><span>实操考核</span></button>
+    <button class="nav-item" data-tab="manual" type="button"><span class="ico">📘</span><span>图文手册</span></button>
+  </nav>
+</div>
+<script>
+const SCRIPT = [{"id": "s01", "chapter": 0, "chapter_title": "一、仪器认知与环球法原理", "title": "认识 SYD-2806F 沥青软化点试验器", "text": "欢迎学习上海昌吉 SYD-2806F 沥青软化点试验器标准操作课程。本试验依据公路工程沥青及沥青混合料试验规程 T 0606 环球法，测定沥青试样在规定升温速率下受钢球重力软化下坠 25.4 毫米时的温度。", "action": {"type": "highlight", "target": "beaker"}}, {"id": "s02", "chapter": 0, "chapter_title": "一、仪器认知与环球法原理", "title": "烧杯组件与控制面板", "text": "上方为耐热玻璃烧杯、双试样铜环、3.5 克定位钢球、下承板与底部磁力搅拌子。下方控制面板集成实时浴温、升温速率显示，以及电源、介质选择、搅拌、恒温计时和加热启动按键。", "action": {"type": "highlight", "target": "panel"}}, {"id": "s03", "chapter": 1, "chapter_title": "二、介质选择与 15 分钟恒温", "title": "开机并选择加热介质", "text": "打开电源开关。预计软化点在 80 摄氏度以下时，选择蒸馏水作为加热介质，起始温度为 5 摄氏度；若为高软化点沥青超过 80 摄氏度，则必须切换为甘油浴，起始温度为 32 摄氏度。", "action": {"type": "power_and_medium"}}, {"id": "s04", "chapter": 1, "chapter_title": "二、介质选择与 15 分钟恒温", "title": "开启磁力搅拌并保温 15 分钟", "text": "将装好沥青试样环与钢球定位环的试样架浸入 5 摄氏度冰水浴中，开启磁力搅拌使浴温均匀，恒温保持 15 分钟。切记：若不开启磁力搅拌，烧杯上下温差大，会导致升温速率失控。", "action": {"type": "stir_and_soak"}}, {"id": "s05", "chapter": 2, "chapter_title": "三、5℃/min 控温加热与落球检测", "title": "启动加热并监控升温速率", "text": "保温结束后，将两颗 3.5 克钢球分别轻放于试样环中央，按下加热启动键。仪器自动控制升温，三分钟后升温速率应稳定维持在每分钟 5.0 正负 0.5 摄氏度范围内。", "action": {"type": "start_heating"}}, {"id": "s06", "chapter": 2, "chapter_title": "三、5℃/min 控温加热与落球检测", "title": "记录左、右钢球触底温度", "text": "随着水温升高，沥青逐渐软化下坠。注意观察画面中两颗钢球包裹沥青向下伸展，当钢球刚好触及下方 25.4 毫米底板表面时，仪器自动锁定并记录左球温度 T1 与右球温度 T2。", "action": {"type": "wait_balls_drop"}}, {"id": "s07", "chapter": 3, "chapter_title": "四、允许差判定与试验收尾", "title": "极差校核与 0.5℃ 修约", "text": "双球全部落底后，核对两次读数之差。水浴试验时两球温差不得超过 1.0 摄氏度，甘油浴不得超过 2.0 摄氏度。合格后取平均值，并按规范准确修约至 0.5 摄氏度作为沥青软化点。", "action": {"type": "show_result"}}, {"id": "s08", "chapter": 3, "chapter_title": "四、允许差判定与试验收尾", "title": "规范关机与清洗保养", "text": "试验结束后，先关闭加热与搅拌，待烧杯冷却后取出试样架，用热刮刀与清洁剂清理铜环和钢球上的残留沥青，最后关闭总电源。本节教学结束，请切换至真机仿真或实操考核练习。", "action": {"type": "power_off"}}];
+
+const AudioEngine = {
+  el: new Audio(), ctx: null, muted: false, rate: 1.0, _raf: null,
+  init() {
+    this.el.preload = "auto";
+    this.el.setAttribute("playsinline", "true");
+    this.el.setAttribute("webkit-playsinline", "true");
+  },
+  unlock() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC && !this.ctx) this.ctx = new AC();
+      if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
+    } catch (e) {}
+  },
+  beep(freq = 880, dur = 0.06, vol = 0.14) {
+    if (this.muted) return;
+    try {
+      this.unlock();
+      if (!this.ctx) return;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = "sine"; osc.frequency.value = freq;
+      gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+      osc.connect(gain); gain.connect(this.ctx.destination);
+      osc.start(); osc.stop(this.ctx.currentTime + dur);
+    } catch (e) {}
+  },
+  stop() {
+    if (this.cancel) this.cancel();
+    this.el.pause();
+  },
+  playStep(step, onProgress, onFallback) {
+    this.stop();
+    return new Promise(resolve => {
+      const el = this.el;
+      const fallbackMs = Math.max(4500, step.text.length * 260);
+      let active = true, fallback = false, elapsed = 0, prev = performance.now();
+      const finish = (completed = true) => {
+        if (!active) return;
+        active = false;
+        cancelAnimationFrame(this._raf);
+        this.cancel = null;
+        this.resume = null;
+        el.onended = el.onerror = null;
+        if (completed) onProgress(1);
+        resolve();
+      };
+      this.cancel = () => finish(false);
+      const tick = now => {
+        if (!active) return;
+        if (Player.playing) {
+          if (fallback) {
+            elapsed += Math.max(0, now - prev) * this.rate;
+            if (elapsed >= fallbackMs) return finish();
+            onProgress(elapsed / fallbackMs);
+          } else if (Number.isFinite(el.duration) && el.duration > 0) {
+            onProgress(Math.min(1, el.currentTime / el.duration));
+          }
+        }
+        prev = now;
+        this._raf = requestAnimationFrame(tick);
+      };
+      const fail = () => {
+        if (!active || fallback || !Player.playing) return;
+        fallback = true;
+        if (Number.isFinite(el.duration) && el.duration > 0) elapsed = el.currentTime / el.duration * fallbackMs;
+        prev = performance.now();
+        el.pause();
+        onFallback("当前配音未能播放，已按阅读速度展示字幕。请检查网络或点章节重试。");
+      };
+      onFallback("");
+      onProgress(0);
+      el.src = `./audio/${step.id}.mp3`;
+      el.muted = this.muted;
+      el.playbackRate = this.rate;
+      el.onended = () => finish();
+      el.onerror = fail;
+      this.resume = () => {
+        prev = performance.now();
+        if (!fallback) {
+          const playing = el.play();
+          if (playing) playing.catch(err => { if (err.name !== "AbortError") fail(); });
+        }
+      };
+      this.resume();
+      this._raf = requestAnimationFrame(tick);
+    });
+  }
+};
+AudioEngine.init();
+
+const samples = { "70#": [47.4, 47.9], "sbs": [68.3, 68.8], "high": [87.6, 88.4] };
+const roundedMean = (t1, t2) => (Math.round(t1 + t2) / 2).toFixed(1);
+let currentTab = "video";
+
+function initialState() {
+  return {
+    power: false, medium: "water", stir: false, soaked: false, heating: false,
+    sample: "70#", temp: 5.0, rate: 0.0, t1: null, t2: null, timer: null,
+    flags: { power: false, stir: false, soak: false, heat: false, done: false }
+  };
+}
+
+const Machine = {
+  ...initialState(),
+  reset() {
+    clearInterval(this.timer);
+    this.heating = false; this.soaked = false; this.t1 = null; this.t2 = null;
+    this.temp = this.medium === "water" ? 5.0 : 32.0; this.rate = 0.0;
+    this.flags = { ...initialState().flags, power: this.power, stir: this.stir };
+    this.render("已复位，可重新开始试验。"); Exam.check();
+  },
+  togglePower() {
+    this.power = !this.power;
+    AudioEngine.beep(this.power ? 1046 : 440, 0.09);
+    if (!this.power) this.stir = false;
+    this.reset();
+    this.render(this.power ? "电源已开启，请检查试验介质。" : "电源已关闭。");
+  },
+  toggleMedium() {
+    if (!this.power || this.heating) return;
+    this.medium = this.medium === "water" ? "glycerin" : "water";
+    this.reset();
+    AudioEngine.beep(860, 0.06);
+    this.render(this.medium === "water" ? "已切换为蒸馏水浴（起始 5.0℃，适用≤80℃）。" : "已切换为甘油浴（起始 32.0℃，适用>80℃）。");
+  },
+  toggleStir() {
+    if (!this.power) return;
+    if (this.heating) { this.render("⚠ 加热时必须保持磁力搅拌。如需停止，请先复位。"); return; }
+    this.stir = !this.stir;
+    if (this.stir) this.flags.stir = true;
+    AudioEngine.beep(900, 0.06);
+    Exam.check(); this.render(this.stir ? "磁力搅拌已开启，浴温均匀。" : "磁力搅拌已关闭（注意：加热时必须开启）。");
+  },
+  checkSetup() {
+    let warning;
+    if (!this.power) warning = "请先开启电源。";
+    else if (this.sample === "high" && this.medium === "water") warning = "预计软化点 >80℃，请先将介质切换为【甘油浴】！";
+    else if (this.sample !== "high" && this.medium !== "water") warning = "预计软化点 ≤80℃，请先将介质切换为【水浴】！";
+    else if (!this.stir) warning = "未开启磁力搅拌会导致温差过大，请先开启【磁力搅拌】！";
+    else if (this.t2 !== null) warning = "本次试验已完成，请先复位。";
+    if (warning) { AudioEngine.beep(240, 0.25); this.render("⚠ " + warning); return false; }
+    return true;
+  },
+  doSoak() {
+    if (this.heating || !this.checkSetup()) return;
+    this.soaked = true; this.flags.soak = true;
+    AudioEngine.beep(1020, 0.08);
+    Exam.check(); this.render("已完成 15 分钟恒温保温，已放入 3.5g 定位钢球，可启动加热。");
+  },
+  result() {
+    const diff = Math.abs(this.t2 - this.t1).toFixed(1);
+    return `双球落底！T1=${this.t1}℃，T2=${this.t2}℃ | 温差=${diff}℃（合格） | 软化点=${roundedMean(this.t1, this.t2)}℃`;
+  },
+  startHeat() {
+    if (this.heating || !this.checkSetup()) return;
+    if (!this.soaked) { AudioEngine.beep(240, 0.25); this.render("⚠ 提示：请先点击【保温15分】完成试样恒温！"); return; }
+    const targets = samples[this.sample];
+    this.heating = true; this.flags.heat = true;
+    AudioEngine.beep(1080, 0.08); Exam.check();
+    this.timer = setInterval(() => {
+      this.rate = 5.0;
+      if (this.t1 !== null) {
+        this.t2 = targets[1]; this.temp = targets[1];
+        clearInterval(this.timer); this.heating = false; this.rate = 0.0;
+        this.flags.done = true; AudioEngine.beep(1400, 0.16);
+        this.render(this.result()); Exam.check(); return;
+      }
+      this.temp = Math.min(targets[0], +(this.temp + 1.4).toFixed(1));
+      if (this.temp >= targets[0]) {
+        this.t1 = targets[0]; AudioEngine.beep(1200, 0.1);
+        this.render(`左球触底：T1=${this.t1}℃。正在等待右球触底。`); return;
+      }
+      this.render("控温加热中 (5.0℃/min)... 等待双球触及 25.4mm 底板");
+    }, 160);
+  },
+  render(msg) {
+    document.getElementById("btn-power").classList.toggle("on", this.power);
+    document.getElementById("btn-stir").classList.toggle("on", this.stir);
+    document.getElementById("btn-soak").classList.toggle("on", this.soaked);
+    document.getElementById("btn-heat").classList.toggle("heat", this.heating);
+    document.getElementById("btn-medium").textContent = this.medium === "water" ? "介质:水浴" : "介质:甘油";
+    document.getElementById("beaker").classList.toggle("glycerin", this.medium === "glycerin");
+    document.getElementById("stir-bar").classList.toggle("spin", this.stir);
+    document.getElementById("m-temp").textContent = this.power ? this.temp.toFixed(1) + "℃" : "--.-℃";
+    document.getElementById("m-rate").textContent = this.power ? this.rate.toFixed(1) + "℃/min" : "0.0℃/min";
+    const avgTxt = (this.t1 !== null && this.t2 !== null) ? roundedMean(this.t1, this.t2) + "℃" : "--.-℃";
+    document.getElementById("m-avg").textContent = avgTxt;
+    document.getElementById("sp-badge").textContent = `${this.medium==="water"?"水浴 (≤80℃)":"甘油浴 (>80℃)"} · ${this.power?"已开机":"未开机"}`;
+    const targets = samples[this.sample];
+    const pL = Math.max(0, Math.min(1, (this.temp - (targets[0]-18)) / 18));
+    const pR = Math.max(0, Math.min(1, (this.temp - (targets[1]-18)) / 18));
+    document.getElementById("sag-l").style.height = (6 + pL * 60) + "px";
+    document.getElementById("sag-r").style.height = (6 + pR * 60) + "px";
+    if (msg) document.getElementById("sp-log").textContent = msg;
+  }
+};
+
+const Player = {
+  idx: 0, playing: false, runId: 0,
+  sleep(ms) { return new Promise(r => setTimeout(r, ms)); },
+  // Drive the drawing directly from playback position so jumps, pause and speed changes
+  // do not depend on a previous chapter's timers or a completed simulation.
+  draw(act, p) {
+    if (p === 0) {
+      document.querySelectorAll(".hl-ring").forEach(e => e.classList.remove("hl-ring"));
+      Object.assign(Machine, initialState());
+      if (act.type === "highlight") document.getElementById(act.target === "beaker" ? "beaker-stage" : "sp-panel").classList.add("hl-ring");
+      if (act.type === "power_and_medium") document.getElementById("btn-medium").classList.add("hl-ring");
+    }
+    const stage = this.idx;
+    const [left, right] = samples["70#"];
+    const level = (a, b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
+    Machine.power = stage >= 2 && !(stage === 7 && p >= 0.7);
+    Machine.stir = (stage === 3 && p >= 0.28) || (stage > 3 && stage < 7);
+    Machine.soaked = Machine.power && ((stage === 3 && p >= 0.66) || stage > 3);
+    Machine.heating = (stage === 4 && p >= 0.35) || (stage === 5 && p < 0.85);
+    Machine.rate = Machine.heating ? 5.0 : 0;
+    let log = "环球法：观察钢球从试样环下坠至下承板的过程。";
+    if (stage === 1) log = "控制面板：浴温、升温速率和双球软化点均值。";
+    if (stage === 2) log = "本次选用水浴，起始 5.0℃。预计软化点 >80℃ 时应切换为甘油浴。";
+    if (stage === 3) {
+      const minutes = Math.floor(level(.28, .66) * 15);
+      log = minutes === 15 ? "已完成 15 分钟恒温保温。" : Machine.stir ? `磁力搅拌中 · 加速保温 ${minutes} / 15 分钟` : "将试样架浸入 5℃ 水浴。";
+    }
+    if (stage === 4) {
+      Machine.temp = 5 + 20 * level(.35, 1);
+      log = Machine.heating ? "控温升温中 · 速率 5.0℃/min（演示已加速）" : "保温结束，放上两颗 3.5 g 钢球。";
+    }
+    if (stage === 5) {
+      Machine.temp = 25 + (left - 25) * level(0,.64) + (right - left) * level(.64,.85);
+      log = "观察双球下坠 25.4mm，分别记录触底温度。";
+      if (p >= .64) { Machine.t1 = left; log = `左球触底：T1=${left}℃，等待右球。`; }
+      if (p >= .85) { Machine.t2 = right; log = Machine.result(); }
+    }
+    if (stage === 6 || (stage === 7 && Machine.power)) {
+      Machine.t1 = left; Machine.t2 = right; Machine.temp = right;
+      log = stage === 6 ? Machine.result() : "已关闭加热和搅拌，待冷却后再清洁。";
+    }
+    if (stage === 7 && !Machine.power) log = "已关机。请切换到真机仿真或实操考核练习。";
+    Machine.render(log);
+  },
+  updateUI(step) {
+    document.getElementById("vid-chapter").textContent = step.chapter_title;
+    document.getElementById("vid-step-counter").textContent = `${this.idx + 1} / ${SCRIPT.length}`;
+    document.getElementById("vid-subtitle").textContent = step.text;
+    document.getElementById("vid-progress").style.width = "0%";
+    document.querySelectorAll(".pill").forEach(p => p.classList.toggle("active", Number(p.dataset.ch) === step.chapter));
+  },
+  async playFrom(i) {
+    AudioEngine.unlock();
+    this.idx = Math.max(0, Math.min(SCRIPT.length - 1, i));
+    this.playing = true; const myRun = ++this.runId;
+    document.getElementById("btn-play").textContent = "⏸ 暂停播放";
+    while (this.playing && this.idx < SCRIPT.length && this.runId === myRun) {
+      const step = SCRIPT[this.idx]; this.updateUI(step);
+      const fb = document.getElementById("vid-fallback-note");
+      await AudioEngine.playStep(step, p => {
+        if (this.runId !== myRun) return;
+        document.getElementById("vid-progress").style.width = Math.round(p * 100) + "%";
+        this.draw(step.action, p);
+      }, m => { fb.textContent = m; fb.classList.toggle("hidden", !m); });
+      if (!this.playing || this.runId !== myRun) break;
+      const next = SCRIPT[this.idx + 1]; const isEnd = !next || next.chapter !== step.chapter;
+      await this.sleep(isEnd ? 1000 : 600);
+      if (!this.playing || this.runId !== myRun) break;
+      if (isEnd && document.getElementById("chk-pause-ch").checked && next) { this.idx++; this.pause(); this.updateUI(SCRIPT[this.idx]); break; }
+      this.idx++;
+    }
+    if (this.idx >= SCRIPT.length && this.runId === myRun) { this.playing = false; this.idx = 0; document.getElementById("btn-play").textContent = "▶ 重新播放"; }
+  },
+  pause() {
+    this.playing = false;
+    AudioEngine.el.pause();
+    if (!AudioEngine.resume) this.runId++;
+    document.getElementById("btn-play").textContent = "▶ 继续播放";
+  },
+  toggle() {
+    if (this.playing) return this.pause();
+    if (!AudioEngine.resume) return this.playFrom(this.idx);
+    AudioEngine.unlock(); this.playing = true; AudioEngine.resume();
+    document.getElementById("btn-play").textContent = "⏸ 暂停播放";
+  }
+};
+
+const Exam = {
+  tasks: [
+    { key: "power", label: "第 1 关：打开试验器总电源开关" },
+    { key: "stir", label: "第 2 关：开启磁力搅拌使烧杯浴温均匀" },
+    { key: "soak", label: "第 3 关：点击【保温15分】完成恒温预处理" },
+    { key: "heat", label: "第 4 关：点击【加热启动】按 5.0℃/min 控温升温" },
+    { key: "done", label: "第 5 关：观察双球触底并自动获得 0.5℃ 修约结果" }
+  ],
+  completedAt: null,
+  check() {
+    if (currentTab !== "exam") return;
+    let done = 0;
+    document.getElementById("exam-tasks").innerHTML = this.tasks.map(t => {
+      const ok = !!Machine.flags[t.key]; if (ok) done++;
+      return `<div class="task-item ${ok?"done":""}"><span>${ok?"✅":"⬜"}</span><span>${t.label}</span></div>`;
+    }).join("");
+    document.getElementById("exam-score-tag").textContent = `得分：${done*20} / 100`;
+    const cert = document.getElementById("exam-cert");
+    if (done === this.tasks.length) {
+      cert.classList.remove("hidden");
+      if (!this.completedAt) this.completedAt = new Date().toLocaleString("zh-CN");
+      cert.innerHTML = `<div style="font-weight:800;color:var(--brand);margin-bottom:5px;">🎓 SYD-2806F 软化点试验实操考核凭证</div>
+        <div style="font-size:12.5px;line-height:1.7;">学生：<strong id="cert-name"></strong> | 学号：<strong id="cert-id"></strong><br/>成绩：<strong>100 分</strong> | 完成时间：<span id="cert-time"></span></div>`;
+      document.getElementById("cert-name").textContent = document.getElementById("stu-name").value.trim() || "未填写";
+      document.getElementById("cert-id").textContent = document.getElementById("stu-id").value.trim() || "未填写";
+      document.getElementById("cert-time").textContent = this.completedAt;
+    } else { this.completedAt = null; cert.classList.add("hidden"); }
+  }
+};
+
+(function init() {
+  const pills = document.getElementById("chapter-pills"); const seen = new Set();
+  SCRIPT.forEach((s, idx) => { if (!seen.has(s.chapter)) { seen.add(s.chapter); const b = document.createElement("button"); b.type="button"; b.className="pill"+(s.chapter===0?" active":""); b.dataset.ch=s.chapter; b.textContent=s.chapter_title; b.onclick=()=>Player.playFrom(idx); pills.appendChild(b); } });
+  const sessions = { sim: initialState(), exam: initialState(), video: initialState() };
+  const notes = {};
+  const startLog = document.getElementById("sp-log").textContent;
+  document.querySelectorAll(".nav-item").forEach(btn => btn.onclick = () => {
+    const tab = btn.dataset.tab;
+    if (tab === currentTab) return;
+    if (currentTab === "video" && Player.playing) Player.pause();
+    if (currentTab !== "manual") {
+      if (currentTab !== "video" && Machine.heating) Machine.reset();
+      for (const key of Object.keys(sessions[currentTab])) sessions[currentTab][key] = Machine[key];
+      notes[currentTab] = document.getElementById("sp-log").textContent;
+    }
+    currentTab = tab;
+    document.querySelectorAll(".hl-ring").forEach(e => e.classList.remove("hl-ring"));
+    if (tab !== "manual") {
+      Object.assign(Machine, sessions[tab]);
+      Machine.render(notes[tab] || startLog);
+    }
+    document.querySelectorAll(".spb").forEach(b => b.disabled = tab === "video");
+    document.querySelectorAll(".nav-item").forEach(n => n.classList.toggle("active", n === btn));
+    ["video","sim","exam","manual"].forEach(k => document.getElementById("panel-"+k).classList.toggle("hidden", tab !== k));
+    document.getElementById("gauge-container").classList.toggle("hidden", tab === "manual");
+    if (tab === "exam") Exam.check();
+  });
+  document.querySelectorAll(".spb").forEach(b => b.disabled = true);
+  document.getElementById("stu-name").oninput = document.getElementById("stu-id").oninput = () => Exam.check();
+  document.getElementById("btn-play").onclick = () => Player.toggle();
+  document.getElementById("btn-prev").onclick = () => Player.playFrom(Player.idx - 1);
+  document.getElementById("btn-next").onclick = () => Player.playFrom(Player.idx + 1);
+  document.getElementById("sel-rate").onchange = e => { AudioEngine.rate = parseFloat(e.target.value); AudioEngine.el.playbackRate = AudioEngine.rate; };
+  document.getElementById("btn-mute").onclick = e => { AudioEngine.muted = !AudioEngine.muted; e.target.classList.toggle("muted", AudioEngine.muted); e.target.textContent = AudioEngine.muted ? "🔇 已静音" : "🔊 语音开"; AudioEngine.el.muted = AudioEngine.muted; };
+  document.getElementById("btn-power").onclick = () => Machine.togglePower();
+  document.getElementById("btn-medium").onclick = () => Machine.toggleMedium();
+  document.getElementById("btn-stir").onclick = () => Machine.toggleStir();
+  document.getElementById("btn-soak").onclick = () => Machine.doSoak();
+  document.getElementById("btn-heat").onclick = () => Machine.startHeat();
+  document.getElementById("btn-reset").onclick = () => Machine.reset();
+  document.querySelectorAll(".env-chip").forEach(c => c.onclick = () => {
+    document.querySelectorAll(".env-chip").forEach(x => x.classList.toggle("active", x === c));
+    Machine.sample = c.dataset.sample; Machine.reset();
+  });
+  const calcSp = () => {
+    const t1 = parseFloat(document.getElementById("sp-t1").value);
+    const t2 = parseFloat(document.getElementById("sp-t2").value);
+    const diffCell = document.getElementById("sp-diff");
+    const finalCell = document.getElementById("sp-final");
+    diffCell.textContent = finalCell.textContent = "—";
+    if (!Number.isFinite(t1) || !Number.isFinite(t2)) return;
+    if (!document.getElementById("sp-t1").validity.valid || !document.getElementById("sp-t2").validity.valid) {
+      finalCell.textContent = "请填至 0.1℃"; return;
+    }
+    const diff = Math.abs(t2 - t1).toFixed(1);
+    const limit = document.getElementById("sp-bath").value === "water" ? 1 : 2;
+    diffCell.textContent = diff + (Number(diff) <= limit ? "（合格）" : "（超差）");
+    finalCell.textContent = Number(diff) <= limit ? roundedMean(t1, t2) + " ℃" : "需重测";
+  };
+  document.getElementById("sp-bath").onchange = calcSp;
+  document.getElementById("sp-t1").oninput = calcSp;
+  document.getElementById("sp-t2").oninput = calcSp;
+  Machine.render(); Exam.check();
+})();
+</script>
+</body>
+</html>
