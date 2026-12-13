@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>BM-X5 智能数字化摆式摩擦系数测定仪 · 扫码实训系统</title>
+<style>
+
+  :root {
+    --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #64748b;
+    --brand: #0f4c81; --brand-light: #e0f2fe; --danger: #dc2626; --ok: #16a34a; --warn: #d97706;
+    --nav-h: 62px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    min-height: 100vh; overflow-x: hidden;
+  }
+  .app-shell {
+    max-width: 480px; margin: 0 auto; min-height: 100vh; background: var(--bg);
+    padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px);
+    box-shadow: 0 0 28px rgba(15, 23, 42, 0.08);
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 30; background: var(--brand); color: #fff;
+    padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .topbar-title { font-size: 14.5px; font-weight: 700; line-height: 1.25; }
+  .topbar-sub { font-size: 11px; opacity: 0.85; }
+  .audio-badge {
+    font-size: 11px; padding: 4px 9px; border-radius: 999px;
+    background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3);
+    color: #fff; cursor: pointer; white-space: nowrap;
+  }
+  .audio-badge.muted { background: rgba(220,38,38,0.85); }
+  .content { padding: 10px 12px 14px; }
+  .card {
+    background: var(--card); border-radius: 14px; padding: 12px; margin-bottom: 10px;
+    box-shadow: 0 1px 4px rgba(15,23,42,0.06);
+  }
+  .hidden { display: none !important; }
+  .subtitle-box {
+    background: #0f172a; color: #f8fafc; border-radius: 12px; padding: 12px 13px; margin-bottom: 10px;
+  }
+  .sub-meta {
+    display: flex; justify-content: space-between; font-size: 11.5px;
+    color: #93c5fd; margin-bottom: 6px; font-weight: 600;
+  }
+  .sub-text { font-size: 14px; line-height: 1.65; min-height: 64px; color: #f8fafc; }
+  .sub-progress-wrap { height: 5px; background: rgba(255,255,255,0.16); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+  .sub-progress { height: 100%; width: 0%; background: #38bdf8; transition: width 0.15s linear; }
+  .fallback-note { margin-top: 6px; font-size: 11px; color: #fde68a; }
+  .player-controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .btn {
+    border: none; border-radius: 9px; padding: 8px 12px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; background: #e2e8f0; color: var(--ink);
+  }
+  .btn-primary { background: var(--brand); color: #fff; }
+  .btn-ok { background: var(--ok); color: #fff; }
+  .btn-danger { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; }
+  .chapter-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-top: 9px; }
+  .pill {
+    flex: 0 0 auto; font-size: 11.5px; padding: 5px 10px; border-radius: 999px;
+    border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; cursor: pointer;
+  }
+  .pill.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .env-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .env-chip {
+    font-size: 12px; padding: 6px 10px; border-radius: 8px;
+    border: 1px solid #cbd5e1; background: #f8fafc; cursor: pointer;
+  }
+  .env-chip.active { background: var(--brand-light); border-color: var(--brand); color: var(--brand); font-weight: 700; }
+  .task-item {
+    display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px;
+    border-radius: 9px; border: 1px solid #e2e8f0; margin-bottom: 6px; font-size: 12.5px;
+  }
+  .task-item.done { background: #f0fdf4; border-color: #86efac; }
+  #panel-exam input { min-width: 0; width: 100%; }
+  .cert-box {
+    overflow-wrap: anywhere;
+    border: 2px solid var(--brand); border-radius: 12px; padding: 13px;
+    background: linear-gradient(180deg, #f8fafc, #eff6ff); margin-top: 10px;
+  }
+  .manual-table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 8px 0; }
+  .manual-table th, .manual-table td { border: 1px solid #cbd5e1; padding: 6px; text-align: center; }
+  .manual-table th { background: #f1f5f9; }
+  .manual-table input { width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; padding: 4px; text-align: center; font-size: 12px; }
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 480px; height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom); background: #ffffff;
+    border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(4, 1fr); z-index: 40;
+  }
+  .nav-item {
+    border: none; background: transparent; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 2px; font-size: 11px; color: var(--muted); cursor: pointer;
+  }
+  .nav-item .ico { font-size: 18px; line-height: 1; }
+  .nav-item.active { color: var(--brand); font-weight: 700; }
+  .hl-ring { outline: 3px solid #ef4444 !important; outline-offset: 2px; }
+  @page { size: A4; margin: 16mm; }
+  @media print {
+    html, body, .app-shell { min-height: 0; background: white; }
+    #panel-manual .card { box-shadow: none; padding: 6mm 0; break-inside: avoid; }
+    #panel-manual ol { font-size: 14px !important; line-height: 2 !important; }
+    #panel-manual input::placeholder { color: transparent; }
+    #panel-manual .manual-table input { padding: 9px 4px; font-size: 14px; }
+    #panel-manual h3 { font-size: 19px !important; }
+    .topbar, .bottom-nav, #panel-video, #panel-sim, #panel-exam, #gauge-container, .no-print { display: none !important; }
+    #panel-manual { display: block !important; }
+    .app-shell { max-width: 100%; box-shadow: none; }
+  }
+
+  .bmx-body {
+    background: linear-gradient(180deg, #caa24e, #b88d36);
+    border: 2px solid #8c6a24; border-radius: 16px; padding: 10px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 4px 12px rgba(15,23,42,0.16);
+  }
+  .bmx-faceplate {
+    background: #e2e8f0; border: 2px solid #94a3b8; border-radius: 10px; padding: 8px;
+  }
+  .bmx-top-title { font-size: 12px; font-weight: 800; color: #334155; margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .bmx-grid { display: grid; grid-template-columns: 1.25fr 32px 1fr; gap: 6px; align-items: stretch; }
+  .bmx-lcd-wrap { min-width: 0; overflow-wrap: anywhere; display: flex; flex-direction: column; gap: 6px; }
+  .bmx-lcd-row { display: grid; grid-template-columns: 24px 1fr; gap: 4px; }
+  .bmx-lcd {
+    background: #1e293b; color: #e0f2fe; border-radius: 6px; padding: 7px; min-height: 92px;
+    font-family: "Consolas", monospace; font-size: 11.5px; line-height: 1.45;
+    border: 2px solid #475569;
+  }
+  .bmx-lcd.on { background: #172554; color: #bae6fd; }
+  .bmx-readings { display: block; font-size: clamp(9px, 2.45vw, 11.5px); }
+  .bmx-fn-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .bmx-abcd { display: flex; flex-direction: column; gap: 4px; justify-content: space-between; }
+  .bmx-numpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .bk {
+    height: 32px; border-radius: 5px; border: 1px solid #334155;
+    background: #4e7ca1; color: #fff; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    padding: 0; display: flex; align-items: center; justify-content: center;
+  }
+  .bk.start { background: #22a06b; border-color: #14532d; }
+  .bk.clear { background: #94a3b8; color: #0f172a; }
+  .bk:active { transform: translateY(1px); filter: brightness(1.18); }
+  .bmx-brand { text-align: center; margin-top: 8px; color: #271c07; font-weight: 900; font-size: 13px; letter-spacing: 0.5px; }
+  .swing-bar {
+    margin-top: 8px; background: rgba(255,255,255,0.88); border-radius: 8px; padding: 7px 9px;
+    display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; flex-wrap: wrap; gap: 6px;
+  }
+  .pend-arc {
+    width: 100%; height: 6px; background: #cbd5e1; border-radius: 99px; overflow: hidden; margin-top: 4px;
+  }
+  .pend-fill { height: 100%; width: 0%; background: #0f4c81; transition: width 0.45s cubic-bezier(.22,1,.36,1); }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div>
+      <div class="topbar-title">BM-X5 数显摆式摩擦系数测定仪</div>
+      <div class="topbar-sub">课堂仿真 · JTG 3450—2019 数字式见 T 0969</div>
+    </div>
+    <button id="btn-mute" class="audio-badge" type="button">🔊 语音开</button>
+  </header>
+
+  <main class="content">
+    <section id="panel-video">
+      <div class="subtitle-box">
+        <div class="sub-meta"><span id="vid-chapter">一、仪器认知与按键布局</span><span id="vid-step-counter">1 / 10</span></div>
+        <div id="vid-subtitle" class="sub-text">点击下方“开始播放”观看 BM-X5 摆式仪标准操作与温度修正演示。</div>
+        <div class="sub-progress-wrap"><div id="vid-progress" class="sub-progress"></div></div>
+        <div id="vid-fallback-note" class="fallback-note hidden"></div>
+      </div>
+      <div class="card">
+        <div class="player-controls">
+          <button id="btn-play" class="btn btn-primary" type="button">▶ 开始播放</button>
+          <button id="btn-prev" class="btn btn-sm" type="button">上一节</button>
+          <button id="btn-next" class="btn btn-sm" type="button">下一节</button>
+          <select id="sel-rate" class="btn btn-sm"><option value="0.85">0.85x</option><option value="1" selected>1.0x</option><option value="1.15">1.15x</option></select>
+          <label style="font-size:12px;color:#475569;"><input id="chk-pause-ch" type="checkbox" /> 节末停顿</label>
+        </div>
+        <div id="chapter-pills" class="chapter-pills"></div>
+      </div>
+    </section>
+
+    <section id="panel-sim" class="card hidden">
+      <div style="font-size:13px;font-weight:700;">现场机械与路面准备操作</div>
+      <div class="env-row">
+        <button id="act-level" class="env-chip" type="button">⚖ 底座调平</button>
+        <button id="act-126" class="env-chip" type="button">📏 核定 126mm 滑动长度</button>
+        <button id="act-wet" class="env-chip" type="button">💧 洒水湿润路面</button>
+        <button id="act-power" class="env-chip" type="button">⏻ 电源开关</button>
+        <button id="act-reset" class="env-chip" type="button">🔄 重置</button>
+      </div>
+    </section>
+
+    <section id="panel-exam" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div style="font-size:14px;font-weight:700;">学生实操闯关考核（共 5 关）</div>
+        <span id="exam-score-tag" style="font-size:12px;font-weight:700;color:var(--brand);">得分：0 / 100</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <input id="stu-name" placeholder="姓名" style="padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px;" />
+        <input id="stu-id" placeholder="学号" style="padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px;" />
+      </div>
+      <div id="exam-tasks"></div>
+      <div id="exam-cert" class="cert-box hidden"></div>
+    </section>
+
+    <section id="gauge-container" class="card" style="padding:10px;">
+      <div id="bmx-body" class="bmx-body">
+        <div class="bmx-faceplate">
+          <div class="bmx-top-title">
+            <span>数显摆式摩擦系数测定仪</span>
+            <span id="bmx-mech-tag" style="color:#b45309;">未调平 · 未湿润</span>
+          </div>
+          <div class="bmx-grid">
+            <div class="bmx-lcd-wrap">
+              <div class="bmx-lcd-row">
+                <div style="display:flex;flex-direction:column;gap:4px;">
+                  <button class="bk" data-key="^" type="button" style="height:44px;">^</button>
+                  <button class="bk" data-key="v" type="button" style="height:44px;">v</button>
+                </div>
+                <div id="bmx-lcd" class="bmx-lcd">电源未开启<br/>请先在上方或点击“启动”开机</div>
+              </div>
+              <div class="bmx-fn-grid">
+                <button class="bk" data-key="选择" type="button">选择</button>
+                <button class="bk" data-key="设置" type="button">设置</button>
+                <button class="bk" data-key="<" type="button">&lt;</button>
+                <button class="bk" data-key=">" type="button">&gt;</button>
+                <button class="bk" data-key="打印" type="button">打印</button>
+                <button class="bk" data-key="标定" type="button">标定</button>
+                <button class="bk" data-key="返回" type="button">返回</button>
+                <button class="bk clear" data-key="清除" type="button">清除</button>
+              </div>
+            </div>
+            <div class="bmx-abcd">
+              <button class="bk" data-key="a" type="button">a</button>
+              <button class="bk" data-key="b" type="button">b</button>
+              <button class="bk" data-key="c" type="button">c</button>
+              <button class="bk" data-key="d" type="button">d</button>
+            </div>
+            <div id="bmx-numpad" class="bmx-numpad">
+              <button class="bk" data-key="7" type="button">7</button>
+              <button class="bk" data-key="8" type="button">8</button>
+              <button class="bk" data-key="9" type="button">9</button>
+              <button class="bk" data-key="4" type="button">4</button>
+              <button class="bk" data-key="5" type="button">5</button>
+              <button class="bk" data-key="6" type="button">6</button>
+              <button class="bk" data-key="1" type="button">1</button>
+              <button class="bk" data-key="2" type="button">2</button>
+              <button class="bk" data-key="3" type="button">3</button>
+              <button class="bk" data-key="0" type="button">0</button>
+              <button class="bk" data-key="." type="button">.</button>
+              <button class="bk" data-key="+/-" type="button">+/-</button>
+              <button class="bk" data-key="查询" type="button">查询</button>
+              <button class="bk start" data-key="启动" type="button">启动</button>
+              <button class="bk" data-key="确认" type="button">确认</button>
+            </div>
+          </div>
+          <div class="swing-bar">
+            <span id="swing-msg">摆臂状态：待命</span>
+            <span id="swing-bpn" style="font-weight:800;color:var(--brand);">BPN: --</span>
+            <div class="pend-arc"><div id="pend-fill" class="pend-fill"></div></div>
+          </div>
+        </div>
+        <div class="bmx-brand">BM-X5型 智能数字化摆式摩擦系数测定仪</div>
+      </div>
+      <p style="font-size:11px;line-height:1.5;color:#475569;margin:10px 3px 0;">原课件引用 T 0964（指针式），数字式见 T 0969。此处仅作课堂仿真，实测请遵循现行规程和厂家说明书。</p>
+    </section>
+
+    <section id="panel-manual" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3 style="margin:0;font-size:15px;">BM-X5 摆式摩擦系数测定操作规程</h3>
+          <button class="btn btn-sm btn-primary no-print" onclick="window.print()" type="button">打印 A4 纸质版</button>
+        </div>
+        <p style="font-size:12px;color:var(--muted);margin:6px 0 8px;">原课件引用《公路路基路面现场测试规程》JTG 3450—2019 的 T 0964（指针式），数字式见 T 0969。以下步骤和修正值仅供课堂仿真，实测请遵循现行规程和厂家说明书。</p>
+        <ol style="font-size:12.5px;line-height:1.7;padding-left:18px;margin:0;">
+          <li><strong>选点与调平</strong>：清扫路面测点，摆动方向与行车方向一致，调平底座水准泡。</li>
+          <li><strong>空摆校零（标定）</strong>：抬高摆臂不触地，按<strong>标定</strong>并空摆校核零点为 0 BPN。</li>
+          <li><strong>校核 126 mm 滑动长度</strong>：用 126 mm 标尺核对橡胶片接触长度，确保左右边缘与刻线齐平。</li>
+          <li><strong>设置路面温度</strong>：按<strong>设置</strong>输入潮湿路面温度 T（℃），仪器自动计算 20℃ 修正值 ΔBPN。</li>
+          <li><strong>洒水五次实测</strong>：每次摆测前充分洒水，按绿色<strong>启动</strong>释放摆臂并及时接住。连测 5 次，极差应 <strong>≤3 BPN</strong>，按<strong>查询</strong>输出 BPN20。</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h4 style="margin:0 0 6px;font-size:14px;">随堂五次摆值记录与温度修正表</h4>
+        <div style="font-size:12px;margin-bottom:6px;">路面温度 T (℃)：
+          <select id="rec-temp" style="padding:4px;border:1px solid #cbd5e1;border-radius:6px;">
+            <option value="-2">10℃ (Δ=-2)</option><option value="-1">15℃ (Δ=-1)</option>
+            <option value="0">20℃ (Δ=0)</option><option value="2" selected>25℃ (Δ=+2)</option>
+            <option value="3">30℃ (Δ=+3)</option><option value="5">35℃ (Δ=+5)</option>
+          </select>
+        </div>
+        <table class="manual-table">
+          <thead><tr><th>次序</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+          <tbody>
+            <tr><td>BPN</td>
+              <td><input class="b-in" type="number" placeholder="58"/></td>
+              <td><input class="b-in" type="number" placeholder="57"/></td>
+              <td><input class="b-in" type="number" placeholder="59"/></td>
+              <td><input class="b-in" type="number" placeholder="58"/></td>
+              <td><input class="b-in" type="number" placeholder="58"/></td>
+            </tr>
+          </tbody>
+        </table>
+        <div id="b-res" style="font-size:12.5px;font-weight:700;color:var(--brand);text-align:center;padding:6px;background:#eff6ff;border-radius:6px;">请输入 5 次摆值自动换算 BPN20</div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="video" type="button"><span class="ico">🎬</span><span>教学视频</span></button>
+    <button class="nav-item" data-tab="sim" type="button"><span class="ico">🎛️</span><span>真机仿真</span></button>
+    <button class="nav-item" data-tab="exam" type="button"><span class="ico">📝</span><span>实操考核</span></button>
+    <button class="nav-item" data-tab="manual" type="button"><span class="ico">📘</span><span>图文手册</span></button>
+  </nav>
+</div>
+<script>
+const SCRIPT = [{"id": "s01", "chapter": 0, "chapter_title": "一、仪器认知与按键布局", "title": "认识 BM-X5 数显摆式仪", "text": "欢迎学习 BM-X5 型智能数字化摆式摩擦系数测定仪操作课程。本仪器依据公路路基路面现场测试规程 T 0964，用于评定潮湿状态下沥青及水泥混凝土路面的抗滑性能，输出摆值 BPN。", "action": {"type": "highlight", "target": "panel"}}, {"id": "s02", "chapter": 0, "chapter_title": "一、仪器认知与按键布局", "title": "面板功能区划分", "text": "面板左侧为液晶显示屏与上下键，下方设有选择、设置、左右方向、打印、标定、返回和清除键；中间一列为 a、b、c、d 快捷功能键；右侧为数字键盘及查询、绿色启动和确认键。", "action": {"type": "highlight", "target": "keypad"}}, {"id": "s03", "chapter": 1, "chapter_title": "二、现场调平与空摆调零", "title": "开机并调节底座水平", "text": "将摆式仪平稳放置于清扫干净的测点路面上，使摆的摆动方向与行车方向一致。旋转底座调平螺丝使水准泡居中，然后打开电源开机进入主界面。", "action": {"type": "level_and_power"}}, {"id": "s04", "chapter": 1, "chapter_title": "二、现场调平与空摆调零", "title": "执行空摆校零（标定）", "text": "正式测试前必须校核零点。将摆臂抬高至不接触路面的高度，挂上右侧释放开关，按下标定键并点击绿色启动键空摆一次，确认屏幕回零读数为 0 BPN。", "action": {"type": "zero_calib"}}, {"id": "s05", "chapter": 2, "chapter_title": "三、126mm 滑动长度与温度设置", "title": "校核 126 毫米滑动长度", "text": "将 126 毫米标准标尺紧贴橡胶滑块下方，微调立柱升降手轮，使摆臂左右轻摆时，橡胶片边缘刚好与标尺两端刻线对齐。滑动长度不准是现场误差的最大来源，务必反复核对。", "action": {"type": "check_126"}}, {"id": "s06", "chapter": 2, "chapter_title": "三、126mm 滑动长度与温度设置", "title": "逐键输入路面潮湿温度", "text": "由于橡胶片弹性受温度影响，需将实测摆值换算为标准 20 摄氏度摆值。按下设置键进入温度输入，我们以路面温度 25 摄氏度为例，依次按下数字 2、5，再按确认键保存。", "action": {"type": "set_temp", "keys": ["设置", "2", "5", "确认"]}}, {"id": "s07", "chapter": 3, "chapter_title": "四、洒水湿润与五次实测", "title": "错误示范：未洒水直接摆测", "text": "注意！规范要求测定潮湿路面抗滑值。若忘记洒水直接按下启动键，橡胶片在干燥路面摩阻异常偏高，结果无效。每次摆测前必须用喷壶充分洒水湿润测点。", "action": {"type": "dry_error"}}, {"id": "s08", "chapter": 3, "chapter_title": "四、洒水湿润与五次实测", "title": "充分洒水并完成第 1 次摆测", "text": "现在向路面充分洒水湿润，将摆臂拉至右侧水平锁止位，按下绿色启动键释放摆臂。摆臂扫过路面后及时接住防止回弹摔伤橡胶片，屏幕自动记录第 1 次摆值。", "action": {"type": "wet_and_swing1"}}, {"id": "s09", "chapter": 3, "chapter_title": "四、洒水湿润与五次实测", "title": "连续完成第 2 至第 5 次摆测", "text": "每次释放前都需补洒少量清水保持湿润，连续完成其余四次测定。仪器自动校验五次摆值的最大值与最小值之差是否不超过 3 个 BPN 单位。", "action": {"type": "swing_remaining"}}, {"id": "s10", "chapter": 4, "chapter_title": "五、温度修正与数据查询", "title": "查询 BPN20 换算结果与收尾", "text": "五次测试完成后，按下查询键查看平均摆值及 20 摄氏度温度修正值 BPN20。25 摄氏度时修正值为加 2。试验完毕关闭电源，放松调平螺丝，擦净橡胶片装回黄色仪器箱。", "action": {"type": "show_query"}}];
+
+const AudioEngine = {
+  el: new Audio(), ctx: null, muted: false, rate: 1.0, _raf: null,
+  init() {
+    this.el.preload = "auto";
+    this.el.setAttribute("playsinline", "true");
+    this.el.setAttribute("webkit-playsinline", "true");
+  },
+  unlock() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC && !this.ctx) this.ctx = new AC();
+      if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
+    } catch (e) {}
+  },
+  beep(freq = 880, dur = 0.06, vol = 0.14) {
+    if (this.muted) return;
+    try {
+      this.unlock();
+      if (!this.ctx) return;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = "sine"; osc.frequency.value = freq;
+      gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+      osc.connect(gain); gain.connect(this.ctx.destination);
+      osc.start(); osc.stop(this.ctx.currentTime + dur);
+    } catch (e) {}
+  },
+  stop() {
+    if (this._finish) this._finish();
+    cancelAnimationFrame(this._raf);
+    this.el.onended = null; this.el.onerror = null;
+    this.el.pause(); this.el.currentTime = 0;
+  },
+  playStep(step, onProgress, onFallback) {
+    return new Promise((resolve) => {
+      this.stop();
+      let settled = false;
+      this._finish = () => { settled = true; this._finish = null; resolve(); };
+      const fallbackMs = Math.max(4500, Math.round((step.text.length * 260) / this.rate));
+      const runFallback = (reason) => {
+        if (onFallback) onFallback(reason);
+        const start = performance.now();
+        const tick = (now) => {
+          const p = Math.min(1, (now - start) / fallbackMs);
+          if (onProgress) onProgress(p);
+          if (p < 1) this._raf = requestAnimationFrame(tick);
+          else resolve();
+        };
+        this._raf = requestAnimationFrame(tick);
+      };
+      this.el.muted = this.muted;
+      const src = `./audio/${step.id}.mp3`;
+      const finish = () => {
+        if (settled) return; settled = true;
+        cancelAnimationFrame(this._raf);
+        if (onProgress) onProgress(1);
+        resolve();
+      };
+      this.el.src = src; this.el.playbackRate = this.rate;
+      const track = () => {
+        if (settled) return;
+        if (this.el.duration && isFinite(this.el.duration) && onProgress)
+          onProgress(Math.min(1, this.el.currentTime / this.el.duration));
+        this._raf = requestAnimationFrame(track);
+      };
+      this.el.onended = finish;
+      this.el.onerror = () => {
+        if (settled) return; settled = true;
+        runFallback("未检测到 ./audio/" + step.id + ".mp3（请先运行配音生成脚本），已切换匀速字幕模式。");
+      };
+      const p = this.el.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => { if (settled) return; if (onFallback) onFallback(""); this._raf = requestAnimationFrame(track); })
+         .catch(() => { if (!settled) { settled = true; runFallback("浏览器暂未允许自动发声，点击“开始播放”可恢复人声。"); } });
+      } else { this._raf = requestAnimationFrame(track); }
+    });
+  }
+};
+AudioEngine.init();
+
+
+function tempDelta(t) {
+  if (t <= 12) return -2; if (t <= 17) return -1; if (t <= 22) return 0;
+  if (t <= 27) return 2; if (t <= 32) return 3; return 5;
+}
+
+const Machine = {
+  power: false, leveled: false, len126: false, wet: false, zeroed: false,
+  mode: "main", temp: 20, inputBuf: "", swings: [], lastMsg: "",
+  flags: {}, swingMsg: "摆臂状态：待命", swingBpn: "BPN: --", arc: 0,
+  setSwing(msg = "摆臂状态：待命", bpn = "BPN: --", arc = 0) {
+    this.swingMsg = msg; this.swingBpn = bpn; this.arc = arc;
+  },
+
+  reset() {
+    this.power = false; this.leveled = false; this.len126 = false; this.wet = false;
+    this.zeroed = false; this.mode = "main"; this.temp = 20; this.inputBuf = ""; this.swings = [];
+    this.flags = { prep: false, zero: false, temp25: false, swing5: false, query: false };
+    this.setSwing(); this.render("已重置"); Exam.check();
+  },
+  updatePrep() {
+    if (this.leveled && this.len126 && this.wet) this.flags.prep = true;
+    Exam.check(); this.render();
+  },
+  pressKey(k, silent = false) {
+    if (!silent) AudioEngine.beep(k === "启动" ? 1100 : 820, 0.05);
+    if (!this.power) {
+      if (k === "启动" || k === "确认") { this.power = true; this.mode = "main"; this.render("开机就绪"); }
+      return;
+    }
+    if (k === "清除") {
+      this.inputBuf = "";
+      if (this.mode !== "temp") {
+        this.swings = []; this.setSwing(); this.mode = "main";
+        this.flags.swing5 = this.flags.query = false; Exam.check();
+      }
+      this.render("当前测点已清除"); return;
+    }
+    if (k === "返回") { this.mode = "main"; this.inputBuf = ""; this.render(); return; }
+    if (k === "标定") { this.mode = "calib"; this.render("空摆校零模式：请按【启动】"); return; }
+    if (k === "设置") { this.mode = "temp"; this.inputBuf = ""; this.render("请输入路面温度(℃)并按确认"); return; }
+    if (k === "查询") {
+      this.mode = "query";
+      if (this.swings.length === 5 && this.flags.swing5) this.flags.query = true;
+      Exam.check(); this.render(); return;
+    }
+    if (this.mode === "temp") {
+      if (/^[0-9.]$/.test(k) && this.inputBuf.length < 4 && !(k === "." && this.inputBuf.includes("."))) this.inputBuf += k;
+      else if (k === "确认" && this.inputBuf) {
+        const v = parseFloat(this.inputBuf);
+        if (!isNaN(v) && v >= 0 && v <= 60) {
+          this.temp = v;
+          this.flags.temp25 = v === 25;
+          this.mode = "main"; this.inputBuf = ""; Exam.check();
+        }
+      }
+      this.render(); return;
+    }
+    if (k === "启动") {
+      if (this.mode === "calib") {
+        this.zeroed = true; this.flags.zero = true; this.mode = "main";
+        this.setSwing("空摆校零完成", "BPN: 0 (零点合格)");
+        const bar = document.getElementById("pend-fill");
+        if (bar.animate) bar.animate([{ width: "0%" }, { width: "100%" }, { width: "0%" }], 700);
+        Exam.check(); this.render("空摆校零完成：0 BPN"); return;
+      }
+      if (!this.wet) {
+        AudioEngine.beep(240, 0.3);
+        this.setSwing("⚠ 错误：路面干燥未洒水，实测偏高作废！", "BPN: 84 (无效)");
+        this.render("请先点击【洒水湿润路面】后再测！"); return;
+      }
+      this.mode = "main";
+      const base = this.len126 ? 58 : 49;
+      const val = base + (((this.swings.length * 3) % 3) - 1);
+      if (this.swings.length >= 5) {
+        this.swings = []; this.flags.swing5 = this.flags.query = false;
+      }
+      this.swings.push(val);
+      if (this.swings.length >= 5) this.flags.swing5 = true;
+      this.setSwing(`第 ${this.swings.length}/5 次摆测完成（已接住摆臂）`, `BPN: ${val}`, Math.min(100, val));
+      const bar = document.getElementById("pend-fill");
+      if (!silent && bar.animate) bar.animate([{ width: "0%" }, { width: this.arc + "%" }], 450);
+      Exam.check(); this.render();
+    }
+  },
+  render(tip) {
+    document.getElementById("swing-msg").textContent = this.swingMsg;
+    document.getElementById("swing-bpn").textContent = this.swingBpn;
+    document.getElementById("pend-fill").style.width = this.arc + "%";
+    for (const [id, active] of [["level", this.leveled], ["126", this.len126], ["wet", this.wet], ["power", this.power]]) {
+      document.getElementById("act-" + id).classList.toggle("active", active);
+    }
+    document.getElementById("bmx-mech-tag").textContent =
+      `${this.leveled?"已调平":"未调平"} · ${this.len126?"126mm✓":"未核126"} · ${this.wet?"已洒水":"干燥"}`;
+    const lcd = document.getElementById("bmx-lcd");
+    lcd.classList.toggle("on", this.power);
+    if (!this.power) { lcd.innerHTML = "电源未开启<br/>请点“启动”或电源键开机"; return; }
+    if (this.mode === "calib") {
+      lcd.innerHTML = `【空摆校零标定】<br/>请抬高摆臂不触地<br/>按绿色[启动]校零`; return;
+    }
+    if (this.mode === "temp") {
+      lcd.innerHTML = `【路面温度设置】<br/>当前温度: ${this.temp} ℃<br/>新输入: <strong>${this.inputBuf || "_"}</strong> ℃<br/>按[确认]保存`; return;
+    }
+    if (this.mode === "query") {
+      if (!this.swings.length) { lcd.innerHTML = "【数据查询】<br/>暂无摆测记录"; return; }
+      if (this.swings.length < 5) { lcd.textContent = `已测 ${this.swings.length}/5，测满 5 次后再查询 BPN20`; return; }
+      const avg = +(this.swings.reduce((a,b)=>a+b,0)/this.swings.length).toFixed(1);
+      const diff = Math.max(...this.swings) - Math.min(...this.swings);
+      const d = tempDelta(this.temp);
+      const bpn20 = Math.round(avg + d);
+      lcd.innerHTML = `均值: ${avg}<br/>极差: ${diff}(${diff<=3?"合格":"超差"})<br/>温度:${this.temp}℃ (Δ=${d>=0?"+":""}${d})<br/><strong>BPN20 = ${bpn20}</strong>`;
+      return;
+    }
+    lcd.innerHTML = `温度:${this.temp}℃<br/>零点:${this.zeroed?"OK":"未校"}<br/>已测:${this.swings.length}/5<span class="bmx-readings">[${this.swings.join(",")||"-"}]</span>${tip || "按[启动]摆测<br/>[查询]看BPN20"}`;
+  }
+};
+
+const Player = {
+  idx: 0, playing: false, runId: 0, practice: null,
+  // Keep practice and assessment progress isolated, even when a chapter is selected directly.
+  prepareDemo(idx) {
+    if (!this.practice) this.practice = { ...Machine };
+    Machine.reset();
+    const prior = SCRIPT.slice(0, idx).map(s => s.action.type);
+    if (prior.includes("level_and_power")) Machine.power = Machine.leveled = true;
+    if (prior.includes("zero_calib")) {
+      Machine.zeroed = true;
+      Machine.setSwing("空摆校零完成", "BPN: 0 (零点合格)");
+    }
+    if (prior.includes("check_126")) Machine.len126 = true;
+    if (prior.includes("set_temp")) Machine.temp = 25;
+    if (prior.includes("wet_and_swing1")) {
+      Machine.wet = true;
+      const count = prior.includes("swing_remaining") ? 5 : 1;
+      for (let i = 0; i < count; i++) Machine.pressKey("启动", true);
+    }
+    Machine.render();
+  },
+  leaveDemo() {
+    if (this.playing) this.pause();
+    document.querySelectorAll(".hl-ring").forEach(e => e.classList.remove("hl-ring"));
+    if (!this.practice) return;
+    Object.assign(Machine, this.practice); this.practice = null; Machine.render();
+  },
+  sleep(ms) { return new Promise(r => setTimeout(r, ms)); },
+  async runAction(act, myRun) {
+    document.querySelectorAll(".hl-ring").forEach(e => e.classList.remove("hl-ring"));
+    if (!act) return;
+    const tap = async k => {
+      if (this.runId !== myRun) return;
+      const b = document.querySelector(`.bk[data-key="${k}"]`);
+      if (b) b.classList.add("hl-ring");
+      await this.sleep(240);
+      if (this.runId !== myRun) return;
+      Machine.pressKey(k); await this.sleep(360);
+      if (this.runId !== myRun) return;
+      if (b) b.classList.remove("hl-ring");
+    };
+    if (act.type === "highlight") document.getElementById(act.target === "panel" ? "bmx-body" : "bmx-numpad").classList.add("hl-ring");
+    else if (act.type === "level_and_power") { Machine.leveled = true; Machine.power = true; Machine.render("已调平并开机"); }
+    else if (act.type === "zero_calib") { await tap("标定"); await tap("启动"); }
+    else if (act.type === "check_126") { Machine.len126 = true; Machine.render("已完成 126mm 滑动长度校核"); }
+    else if (act.type === "set_temp") { for (const k of act.keys) await tap(k); }
+    else if (act.type === "dry_error") { Machine.wet = false; await tap("启动"); }
+    else if (act.type === "wet_and_swing1") { Machine.wet = true; Machine.swings = []; await tap("启动"); }
+    else if (act.type === "swing_remaining") { while (Machine.swings.length < 5 && this.runId === myRun) { await tap("启动"); await this.sleep(260); } }
+    else if (act.type === "show_query") { await tap("查询"); }
+  },
+  updateUI(step) {
+    document.getElementById("vid-chapter").textContent = step.chapter_title;
+    document.getElementById("vid-step-counter").textContent = `${this.idx + 1} / ${SCRIPT.length}`;
+    document.getElementById("vid-subtitle").textContent = step.text;
+    document.getElementById("vid-progress").style.width = "0%";
+    document.querySelectorAll(".pill").forEach(p => p.classList.toggle("active", Number(p.dataset.ch) === step.chapter));
+    const pills = document.getElementById("chapter-pills");
+    const active = pills.querySelector(".active");
+    if (active) pills.scrollLeft += active.getBoundingClientRect().left - pills.getBoundingClientRect().left - (pills.clientWidth - active.offsetWidth) / 2;
+  },
+  async playFrom(i) {
+    AudioEngine.unlock();
+    this.idx = Math.max(0, Math.min(SCRIPT.length - 1, i));
+    this.prepareDemo(this.idx);
+    this.playing = true; const myRun = ++this.runId;
+    document.getElementById("btn-play").textContent = "⏸ 暂停播放";
+    while (this.playing && this.idx < SCRIPT.length && this.runId === myRun) {
+      const step = SCRIPT[this.idx]; this.updateUI(step);
+      const fb = document.getElementById("vid-fallback-note");
+      await Promise.all([
+        AudioEngine.playStep(step, p => { if (this.runId === myRun) document.getElementById("vid-progress").style.width = Math.round(p*100)+"%"; },
+          m => { if (m) { fb.textContent = m; fb.classList.remove("hidden"); } else fb.classList.add("hidden"); }),
+        this.runAction(step.action, myRun)
+      ]);
+      if (!this.playing || this.runId !== myRun) break;
+      const next = SCRIPT[this.idx + 1]; const isEnd = !next || next.chapter !== step.chapter;
+      await this.sleep(isEnd ? 1000 : 600);
+      if (!this.playing || this.runId !== myRun) break;
+      if (isEnd && document.getElementById("chk-pause-ch").checked && next) { this.idx++; this.pause(); this.updateUI(SCRIPT[this.idx]); break; }
+      this.idx++;
+    }
+    if (this.idx >= SCRIPT.length && this.runId === myRun) { this.playing = false; this.idx = 0; document.getElementById("btn-play").textContent = "▶ 重新播放"; }
+  },
+  pause() { this.playing = false; this.runId++; AudioEngine.stop(); document.getElementById("btn-play").textContent = "▶ 继续播放"; }
+};
+
+const Exam = {
+  tasks: [
+    { key: "prep", label: "第 1 关：在仿真区完成底座调平、126mm校核与洒水湿润" },
+    { key: "zero", label: "第 2 关：开机后按【标定】再按【启动】完成空摆校零" },
+    { key: "temp25", label: "第 3 关：按【设置】输入路面温度 25 ℃并按【确认】" },
+    { key: "swing5", label: "第 4 关：在湿润路面按【启动】连续完成 5 次摆测" },
+    { key: "query", label: "第 5 关：按【查询】查看 BPN20 温度修正结果" }
+  ],
+  check() {
+    if (Player.practice) return;
+    let done = 0;
+    document.getElementById("exam-tasks").innerHTML = this.tasks.map(t => {
+      const ok = !!Machine.flags[t.key]; if (ok) done++;
+      return `<div class="task-item ${ok?"done":""}"><span>${ok?"✅":"⬜"}</span><span>${t.label}</span></div>`;
+    }).join("");
+    document.getElementById("exam-score-tag").textContent = `得分：${done*20} / 100`;
+    const cert = document.getElementById("exam-cert");
+    if (done === this.tasks.length) {
+      if (cert.classList.contains("hidden")) this.completedAt = new Date().toLocaleString("zh-CN");
+      cert.classList.remove("hidden");
+      cert.innerHTML = `<div style="font-weight:800;color:var(--brand);margin-bottom:5px;">🎓 BM-X5 摆式仪实操考核通过凭证</div>
+        <div style="font-size:12.5px;line-height:1.7;">学生：<strong id="cert-name"></strong> | 学号：<strong id="cert-id"></strong><br/>成绩：<strong>100 分</strong> | 完成时间：${this.completedAt}</div>`;
+      for (const field of ["name", "id"]) {
+        document.getElementById("cert-" + field).textContent = document.getElementById("stu-" + field).value.trim() || "未填写";
+      }
+    } else cert.classList.add("hidden");
+  }
+};
+
+(function init() {
+  const pills = document.getElementById("chapter-pills"); const seen = new Set();
+  SCRIPT.forEach((s, idx) => { if (!seen.has(s.chapter)) { seen.add(s.chapter); const b = document.createElement("button"); b.type="button"; b.className="pill"+(s.chapter===0?" active":""); b.dataset.ch=s.chapter; b.textContent=s.chapter_title; b.onclick=()=>Player.playFrom(idx); pills.appendChild(b); } });
+  document.querySelectorAll(".nav-item").forEach(btn => btn.onclick = () => {
+    const tab = btn.dataset.tab; if (tab !== "video") Player.leaveDemo();
+    document.querySelectorAll(".nav-item").forEach(n => n.classList.toggle("active", n === btn));
+    ["video","sim","exam","manual"].forEach(k => document.getElementById("panel-"+k).classList.toggle("hidden", tab !== k));
+    document.getElementById("gauge-container").classList.toggle("hidden", tab === "manual");
+    if (tab === "exam") Exam.check();
+  });
+  document.getElementById("btn-play").onclick = () => Player.playing ? Player.pause() : Player.playFrom(Player.idx);
+  document.getElementById("btn-prev").onclick = () => Player.playFrom(Player.idx - 1);
+  document.getElementById("btn-next").onclick = () => Player.playFrom(Player.idx + 1);
+  document.getElementById("sel-rate").onchange = e => { AudioEngine.rate = parseFloat(e.target.value); AudioEngine.el.playbackRate = AudioEngine.rate; };
+  document.getElementById("btn-mute").onclick = e => { AudioEngine.muted = !AudioEngine.muted; e.target.classList.toggle("muted", AudioEngine.muted); e.target.textContent = AudioEngine.muted ? "🔇 已静音" : "🔊 语音开"; AudioEngine.el.muted = AudioEngine.muted; };
+  document.querySelectorAll(".bk").forEach(b => b.onclick = () => {
+    if (!document.getElementById("panel-video").classList.contains("hidden")) return;
+    Machine.pressKey(b.dataset.key);
+  });
+  for (const field of ["name", "id"]) document.getElementById("stu-" + field).oninput = () => Exam.check();
+  document.getElementById("act-level").onclick = e => { Machine.leveled = !Machine.leveled; e.target.classList.toggle("active", Machine.leveled); Machine.updatePrep(); };
+  document.getElementById("act-126").onclick = e => { Machine.len126 = !Machine.len126; e.target.classList.toggle("active", Machine.len126); Machine.updatePrep(); };
+  document.getElementById("act-wet").onclick = e => { Machine.wet = !Machine.wet; e.target.classList.toggle("active", Machine.wet); Machine.updatePrep(); };
+  document.getElementById("act-power").onclick = () => { Machine.power = !Machine.power; Machine.render(); };
+  document.getElementById("act-reset").onclick = () => Machine.reset();
+  const calcRec = () => {
+    const vals = [...document.querySelectorAll(".b-in")].map(i => parseFloat(i.value)).filter(v => !isNaN(v));
+    const d = parseFloat(document.getElementById("rec-temp").value);
+    if (vals.length !== 5) {
+      document.getElementById("b-res").textContent = "请输入 5 次摆值自动换算 BPN20";
+    } else {
+      const avg = +(vals.reduce((a,b)=>a+b,0)/5).toFixed(1);
+      const diff = Math.max(...vals) - Math.min(...vals);
+      document.getElementById("b-res").textContent = `均值=${avg} | 极差=${diff}(${diff<=3?"合格":"超差"}) | BPN20 = ${Math.round(avg+d)}`;
+    }
+  };
+  document.querySelectorAll(".b-in").forEach(i => i.oninput = calcRec);
+  document.getElementById("rec-temp").onchange = calcRec;
+  Machine.reset();
+})();
+</script>
+</body>
+</html>
