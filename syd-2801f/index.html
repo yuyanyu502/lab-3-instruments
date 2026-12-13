@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>SYD-2801F 针入度试验器 · 扫码实训系统</title>
+<style>
+
+  :root {
+    --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #64748b;
+    --brand: #0f4c81; --brand-light: #e0f2fe; --danger: #dc2626; --ok: #16a34a; --warn: #d97706;
+    --nav-h: 62px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    min-height: 100vh; overflow-x: hidden;
+  }
+  .app-shell {
+    max-width: 480px; margin: 0 auto; min-height: 100vh; background: var(--bg);
+    padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px);
+    box-shadow: 0 0 28px rgba(15, 23, 42, 0.08);
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 30; background: var(--brand); color: #fff;
+    padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .topbar-title { font-size: 14.5px; font-weight: 700; line-height: 1.25; }
+  .topbar-sub { font-size: 11px; opacity: 0.85; }
+  .audio-badge {
+    font-size: 11px; padding: 4px 9px; border-radius: 999px;
+    background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3);
+    color: #fff; cursor: pointer; white-space: nowrap;
+  }
+  .audio-badge.muted { background: rgba(220,38,38,0.85); }
+  .content { padding: 10px 12px 14px; }
+  .card {
+    background: var(--card); border-radius: 14px; padding: 12px; margin-bottom: 10px;
+    box-shadow: 0 1px 4px rgba(15,23,42,0.06);
+  }
+  .hidden { display: none !important; }
+  .subtitle-box {
+    background: #0f172a; color: #f8fafc; border-radius: 12px; padding: 12px 13px; margin-bottom: 10px;
+  }
+  .sub-meta {
+    display: flex; justify-content: space-between; font-size: 11.5px;
+    color: #93c5fd; margin-bottom: 6px; font-weight: 600;
+  }
+  .sub-text { font-size: 14px; line-height: 1.65; min-height: 64px; color: #f8fafc; }
+  .sub-progress-wrap { height: 5px; background: rgba(255,255,255,0.16); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+  .sub-progress { height: 100%; width: 0%; background: #38bdf8; transition: width 0.15s linear; }
+  .fallback-note { margin-top: 6px; font-size: 11px; color: #fde68a; }
+  .player-controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .btn {
+    border: none; border-radius: 9px; padding: 8px 12px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; background: #e2e8f0; color: var(--ink);
+  }
+  .btn-primary { background: var(--brand); color: #fff; }
+  .btn-ok { background: var(--ok); color: #fff; }
+  .btn-danger { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; }
+  .chapter-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-top: 9px; }
+  .pill {
+    flex: 0 0 auto; font-size: 11.5px; padding: 5px 10px; border-radius: 999px;
+    border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; cursor: pointer;
+  }
+  .pill.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .env-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .env-chip {
+    font-size: 12px; padding: 6px 10px; border-radius: 8px;
+    border: 1px solid #cbd5e1; background: #f8fafc; cursor: pointer;
+  }
+  .env-chip.active { background: var(--brand-light); border-color: var(--brand); color: var(--brand); font-weight: 700; }
+  .task-item {
+    display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px;
+    border-radius: 9px; border: 1px solid #e2e8f0; margin-bottom: 6px; font-size: 12.5px;
+  }
+  .task-item.done { background: #f0fdf4; border-color: #86efac; }
+  .cert-box {
+    border: 2px solid var(--brand); border-radius: 12px; padding: 13px;
+    background: linear-gradient(180deg, #f8fafc, #eff6ff); margin-top: 10px;
+    overflow-wrap: anywhere;
+  }
+  #panel-exam input { min-width: 0; width: 100%; }
+  .reference { margin: 0 0 9px; font-size: 11px; color: #475569; line-height: 1.5; }
+  .manual-table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 8px 0; }
+  .manual-table th, .manual-table td { border: 1px solid #cbd5e1; padding: 6px; text-align: center; }
+  .manual-table th { background: #f1f5f9; }
+  .manual-table input { width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; padding: 4px; text-align: center; font-size: 12px; }
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 480px; height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom); background: #ffffff;
+    border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(4, 1fr); z-index: 40;
+  }
+  .nav-item {
+    border: none; background: transparent; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 2px; font-size: 11px; color: var(--muted); cursor: pointer;
+  }
+  .nav-item .ico { font-size: 18px; line-height: 1; }
+  .nav-item.active { color: var(--brand); font-weight: 700; }
+  .hl-ring { outline: 3px solid #ef4444 !important; outline-offset: 2px; }
+  @page { size: A4; margin: 15mm; }
+  @media print {
+    .topbar, .bottom-nav, #panel-video, #panel-sim, #panel-exam, #gauge-container, .no-print { display: none !important; }
+    #panel-manual { display: block !important; }
+    body, html, .app-shell { max-width: 100%; min-height: 0; box-shadow: none; padding: 0; background: #fff; }
+    .card { break-inside: avoid; box-shadow: none; }
+  }
+
+  .pen-rig {
+    background: linear-gradient(180deg, #f8fafc, #e2e8f0);
+    border: 2px solid #cbd5e1; border-radius: 14px; padding: 10px;
+  }
+  .rig-stage {
+    display: grid; grid-template-columns: 1fr 122px; gap: 10px; align-items: stretch; margin-bottom: 10px;
+  }
+  .bath-visual {
+    position: relative; height: 196px; background: #1e293b; border-radius: 10px; overflow: hidden;
+    border: 2px solid #475569;
+  }
+  .lamp-glow {
+    position: absolute; top: 10px; left: 10px; width: 120px; height: 120px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(254,240,138,0.45), transparent 70%);
+    opacity: 0; transition: opacity 0.25s; pointer-events: none;
+  }
+  .lamp-glow.on { opacity: 1; }
+  .pillar {
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 34px; height: 112px; background: #cbd5e1; border-left: 2px solid #94a3b8; border-right: 2px solid #94a3b8;
+  }
+  .scale-bar {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+    width: 10px; height: 90px; background: repeating-linear-gradient(180deg,#dc2626 0 2px,#fff 2px 8px);
+  }
+  .needle-rod {
+    position: absolute; left: 50%; transform: translateX(-50%); z-index: 1;
+    width: 4px; height: 78px; background: #e2e8f0; top: 24px; transition: top 0.35s linear;
+  }
+  .needle-tip {
+    position: absolute; bottom: -14px; left: 50%; transform: translateX(-50%);
+    width: 2px; height: 14px; background: #f8fafc;
+  }
+  .water-bath {
+    position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+    width: 164px; height: 68px; border: 2px solid rgba(255,255,255,0.65);
+    border-top: 3px solid #0f172a; border-radius: 0 0 12px 12px;
+    background: rgba(56, 189, 248, 0.22);
+  }
+  .asphalt-cup {
+    position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%);
+    width: 84px; height: 34px; background: #111827; border: 2px solid #d4af37; border-radius: 3px;
+  }
+  .rig-side {
+    display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+  }
+  .meter-box {
+    background: #0f172a; color: #4ade80; border-radius: 8px; padding: 8px; text-align: center;
+    font-family: "Consolas", monospace;
+  }
+  .meter-val { font-size: 20px; font-weight: 800; }
+  .meter-lbl { font-size: 10.5px; color: #94a3b8; }
+  .level-box {
+    background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px; text-align: center;
+    font-size: 11px; cursor: pointer;
+  }
+  .bubble-ring {
+    width: 30px; height: 30px; border-radius: 50%; margin: 3px auto;
+    background: radial-gradient(circle, #bef264, #65a30d); border: 2px solid #365314; position: relative;
+  }
+  .bubble-dot {
+    width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.85);
+    position: absolute; top: 8px; left: 16px; transition: all 0.3s;
+  }
+  .bubble-dot.ok { top: 8px; left: 8px; }
+  .front-panel {
+    background: #18181b; color: #f8fafc; border-radius: 10px; padding: 10px;
+    border: 2px solid #3f3f46;
+  }
+  .panel-title { text-align: center; font-size: 12px; color: #e4e4e7; font-weight: 700; margin-bottom: 8px; }
+  .panel-grid { display: grid; grid-template-columns: 110px 1fr; gap: 10px; align-items: center; }
+  .round-btns { display: flex; gap: 10px; justify-content: center; }
+  .rbtn {
+    width: 44px; height: 44px; border-radius: 50%; border: 3px solid #71717a;
+    background: #27272a; color: #e4e4e7; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .rbtn.on { border-color: #22c55e; background: #14532d; color: #fff; box-shadow: 0 0 10px rgba(34,197,94,0.5); }
+  .rbtn.lamp.on { border-color: #facc15; background: #854d0e; box-shadow: 0 0 10px rgba(250,204,21,0.5); }
+  .led-timer {
+    background: #09090b; color: #ef4444; font-family: "Consolas", monospace; font-size: 22px; font-weight: 800;
+    text-align: center; padding: 4px 8px; border-radius: 6px; border: 1px solid #3f3f46; margin-bottom: 6px;
+  }
+  .ctrl-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .ckey {
+    height: 36px; border-radius: 6px; border: 1px solid #52525b; background: #27272a;
+    color: #fff; font-size: 11.5px; font-weight: 700; cursor: pointer; padding: 0 2px; min-width: 0;
+  }
+  .ckey.start { background: #15803d; border-color: #22c55e; }
+  .ckey:active { transform: translateY(1px); filter: brightness(1.2); }
+  @media screen and (max-width: 480px) {
+    #panel-video .player-controls { gap: 4px; }
+    #panel-video .btn { padding-inline: 6px; }
+    #panel-video .card, #panel-video .subtitle-box { padding: 9px 10px; margin-bottom: 7px; }
+    #vid-subtitle { font-size: 13.5px; line-height: 1.55; }
+    #chapter-pills { margin-top: 6px; padding-bottom: 1px; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div>
+      <div class="topbar-title">SYD-2801F 针入度试验器</div>
+      <div class="topbar-sub">上海昌吉 · 课堂仿真实训系统</div>
+    </div>
+    <button id="btn-mute" class="audio-badge" type="button">🔊 语音开</button>
+  </header>
+
+  <main class="content">
+    <p class="reference">原课件引用（已废止）：JTG E20—2011（T 0604）。仅供课堂仿真，正式试验请按 JTG 3410—2025 现行规程和厂家说明书执行。</p>
+    <section id="panel-video">
+      <div class="subtitle-box">
+        <div class="sub-meta"><span id="vid-chapter">一、仪器认知与规范要求</span><span id="vid-step-counter">1 / 10</span></div>
+        <div id="vid-subtitle" class="sub-text">点击下方“开始播放”观看 SYD-2801F 针入度试验器标准操作演示。</div>
+        <div class="sub-progress-wrap"><div id="vid-progress" class="sub-progress"></div></div>
+        <div id="vid-fallback-note" class="fallback-note hidden"></div>
+      </div>
+      <div class="card">
+        <div class="player-controls">
+          <button id="btn-play" class="btn btn-primary" type="button">▶ 开始播放</button>
+          <button id="btn-prev" class="btn btn-sm" type="button">上一节</button>
+          <button id="btn-next" class="btn btn-sm" type="button">下一节</button>
+          <select id="sel-rate" class="btn btn-sm"><option value="0.85">0.85x</option><option value="1" selected>1.0x</option><option value="1.15">1.15x</option></select>
+          <label style="font-size:12px;color:#475569;"><input id="chk-pause-ch" type="checkbox" /> 节末停顿</label>
+        </div>
+        <div id="chapter-pills" class="chapter-pills"></div>
+      </div>
+    </section>
+
+    <section id="panel-sim" class="card hidden">
+      <div style="font-size:13px;font-weight:700;">1:1 真机自由仿真 · 试样与工况</div>
+      <div class="env-row" id="env-chips">
+        <button class="env-chip active" data-sample="70#" type="button">70# 基质沥青 (25℃)</button>
+        <button class="env-chip" data-sample="sbs" type="button">SBS 改性沥青 (25℃)</button>
+        <button class="env-chip" data-sample="90#" type="button">90# 基质沥青 (25℃)</button>
+      </div>
+      <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="btn-clean-needle" class="btn btn-sm" type="button">🧻 擦净标准针 (换测点)</button>
+        <button id="btn-reset-sim" class="btn btn-sm" type="button">重置试验器</button>
+      </div>
+    </section>
+
+    <section id="panel-exam" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div style="font-size:14px;font-weight:700;">学生实操闯关考核（共 5 关）</div>
+        <span id="exam-score-tag" style="font-size:12px;font-weight:700;color:var(--brand);">得分：0 / 100</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <input id="stu-name" placeholder="姓名" style="padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px;" />
+        <input id="stu-id" placeholder="学号" style="padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px;" />
+      </div>
+      <div id="exam-tasks"></div>
+      <button id="btn-clean-exam" class="btn btn-sm" type="button">🧻 擦净标准针 (换测点)</button>
+      <div id="exam-cert" class="cert-box hidden"></div>
+    </section>
+
+    <section id="gauge-container" class="card" style="padding:10px;" inert>
+      <div id="pen-rig" class="pen-rig">
+        <div class="rig-stage">
+          <div id="bath-visual" class="bath-visual">
+            <div id="lamp-glow" class="lamp-glow"></div>
+            <div class="pillar"><div class="scale-bar"></div></div>
+            <div id="needle-rod" class="needle-rod"><div class="needle-tip"></div></div>
+            <div class="water-bath"><div class="asphalt-cup"></div></div>
+            <div id="stage-status" style="position:absolute;bottom:3px;left:8px;font-size:10.5px;color:#cbd5e1;">未开机 · 请先调平水准泡</div>
+          </div>
+          <div class="rig-side">
+            <div class="meter-box">
+              <div class="meter-lbl">数显针入度 (0.1mm)</div>
+              <div id="disp-pen" class="meter-val">---</div>
+              <div id="disp-pts" class="meter-lbl">已测: 0 / 3 点</div>
+            </div>
+            <div id="level-box" class="level-box" title="点击调平底座水准泡">
+              <div>水准泡（点击调平）</div>
+              <div class="bubble-ring"><div id="bubble-dot" class="bubble-dot"></div></div>
+              <div id="level-txt" style="color:var(--danger);font-weight:700;">未调平</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="front-panel" class="front-panel">
+          <div class="panel-title">SYD-2801F 针入度试验器 · 上海昌吉地质仪器有限公司</div>
+          <div class="panel-grid">
+            <div class="round-btns">
+              <button id="btn-power" class="rbtn" type="button">电源</button>
+              <button id="btn-lamp" class="rbtn lamp" type="button">照明</button>
+            </div>
+            <div>
+              <div id="led-timer" class="led-timer">----</div>
+              <div class="ctrl-keys">
+                <button id="btn-time" class="ckey" type="button">时间</button>
+                <button id="btn-align" class="ckey" type="button">对针</button>
+                <button id="btn-zero" class="ckey" type="button">清零</button>
+                <button id="btn-start" class="ckey start" type="button">启动</button>
+              </div>
+            </div>
+          </div>
+          <div id="result-banner" style="margin-top:8px;font-size:11.5px;color:#cbd5e1;background:#27272a;padding:6px 8px;border-radius:6px;">
+            提示：1.调平水准泡 → 2.开电源与照明 → 3.对针并清零 → 4.按启动完成3点平行测试。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-manual" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3 style="margin:0;font-size:15px;">SYD-2801F 针入度试验操作规程</h3>
+          <button class="btn btn-sm btn-primary no-print" onclick="window.print()" type="button">打印 A4 纸质版</button>
+        </div>
+        <p style="font-size:12px;color:var(--muted);margin:6px 0 8px;">原课件：《公路工程沥青及沥青混合料试验规程》JTG E20—2011（T 0604，已废止）</p>
+        <ol style="font-size:12.5px;line-height:1.7;padding-left:18px;margin:0;">
+          <li><strong>恒温准备</strong>：标准试样在 25℃±0.1℃ 恒温水浴中保温 1.5 h（大盛样皿 2 h），移入玻璃平底皿，水面没过试样表面 ≥10 mm。</li>
+          <li><strong>调平与核载</strong>：调平底座水准泡；核对标准针（2.5g）+ 针连杆（47.5g）+ 砝码（50g）总重为 <strong>100g±0.05g</strong>，定时设定为 <strong>5.0s</strong>。</li>
+          <li><strong>对针与清零</strong>：打开照明灯，缓慢下调升降架使针尖与沥青表面倒影刚好相切，按下<strong>清零</strong>键使位移归零。</li>
+          <li><strong>三点平行测试</strong>：按<strong>启动</strong>键释放 5s 后读数（单位 0.1 mm）。每次测完必须擦净标准针，各测点间及距皿壁距离均 <strong>≥10 mm</strong>，至少测 3 次。</li>
+          <li><strong>误差判定</strong>：针入度 50～149 时极差 ≤4（0.4 mm），取 3 次平均值修约至整数。</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h4 style="margin:0 0 6px;font-size:14px;">随堂三点实验记录表（自动判定极差）</h4>
+        <table class="manual-table">
+          <thead><tr><th>测点</th><th>针入度读数 (0.1mm)</th><th>备注</th></tr></thead>
+          <tbody>
+            <tr><td>第 1 点</td><td><input class="p-in" type="number" step="0.1" placeholder="68.5" /></td><td>距壁 ≥10mm</td></tr>
+            <tr><td>第 2 点</td><td><input class="p-in" type="number" step="0.1" placeholder="69.2" /></td><td>点距 ≥10mm</td></tr>
+            <tr><td>第 3 点</td><td><input class="p-in" type="number" step="0.1" placeholder="67.8" /></td><td>已擦净针尖</td></tr>
+          </tbody>
+          <tfoot>
+            <tr style="font-weight:700;background:#eff6ff;"><td>结果</td><td id="p-avg">—</td><td id="p-judge">待输入</td></tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="video" type="button"><span class="ico">🎬</span><span>教学视频</span></button>
+    <button class="nav-item" data-tab="sim" type="button"><span class="ico">🎛️</span><span>真机仿真</span></button>
+    <button class="nav-item" data-tab="exam" type="button"><span class="ico">📝</span><span>实操考核</span></button>
+    <button class="nav-item" data-tab="manual" type="button"><span class="ico">📘</span><span>图文手册</span></button>
+  </nav>
+</div>
+<script>
+const SCRIPT = [{"id": "s01", "chapter": 0, "chapter_title": "一、仪器认知与规范要求", "title": "认识 SYD-2801F 针入度试验器", "text": "欢迎学习上海昌吉 SYD-2801F 沥青针入度试验器标准操作课程。本试验依据公路工程沥青及沥青混合料试验规程 T 0604，用于测定道路石油沥青和改性沥青在规定温度、荷载与时间下的针入度，单位为 0.1 毫米。", "action": {"type": "highlight", "target": "panel"}}, {"id": "s02", "chapter": 0, "chapter_title": "一、仪器认知与规范要求", "title": "主要部件与面板按键", "text": "仪器上方是数显位移计和垂直标尺，中间是带玻璃恒温水浴皿的试验台与水准泡，左侧配有鹅颈照明灯。下方控制面板左侧为电源和照明开关，右侧为 5 秒电磁释放定时显示与时间、清零、启动等功能键。", "action": {"type": "highlight", "target": "bath"}}, {"id": "s03", "chapter": 1, "chapter_title": "二、调平、开机与试样准备", "title": "调节底座水准泡", "text": "试验前，首先旋转底座调平脚，观察台面前方的圆形水准泡，确保气泡完全居中。若仪器未调平，标准针下落时会与套筒产生偏心摩擦，导致针入度实测值偏小。", "action": {"type": "level_up"}}, {"id": "s04", "chapter": 1, "chapter_title": "二、调平、开机与试样准备", "title": "开机、开灯并核对恒温", "text": "按下左下角电源开关和照明开关。将已在 25 摄氏度恒温水浴中保温 1.5 小时的沥青试样皿移入玻璃平底皿中，确认水面没过试样表面至少 10 毫米，标准组合针总质量为 100 克。", "action": {"type": "power_and_light"}}, {"id": "s05", "chapter": 2, "chapter_title": "三、设定时间与对针清零", "title": "确认 5 秒定时参数", "text": "常规 25 摄氏度针入度试验的贯入时间为 5.0 秒。检查右侧定时器是否显示 5.0 秒，如需测定 5 摄氏度或特殊试验，可按时间键切换至 60.0 秒。", "action": {"type": "check_time"}}, {"id": "s06", "chapter": 2, "chapter_title": "三、设定时间与对针清零", "title": "慢降对针与位移清零", "text": "这是最关键的一步：借助左侧照明灯，缓慢下调升降架，使标准针针尖刚好与沥青表面上的针尖倒影相切。确认接触无误后，按下位移计清零键，使数显读数归零。", "action": {"type": "align_and_zero"}}, {"id": "s07", "chapter": 3, "chapter_title": "四、三点平行贯入测试", "title": "完成第 1 点 5 秒贯入", "text": "一切就绪后，按下启动键。电磁离合器释放标准针自由下落 5.0 秒后自动锁紧。读数稳定后，记录第 1 点针入度值，例如 68.5，即 6.85 毫米。", "action": {"type": "run_test", "point": 1}}, {"id": "s08", "chapter": 3, "chapter_title": "四、三点平行贯入测试", "title": "清洗针尖并完成第 2、3 点", "text": "每次测试后必须用蘸有溶剂的软布擦净标准针，重新对针并清零，且每个测点之间以及测点与盛样皿边缘的距离均不得小于 10 毫米。现在依次完成第 2 点与第 3 点测量。", "action": {"type": "run_remaining"}}, {"id": "s09", "chapter": 4, "chapter_title": "五、极差判定与收尾维护", "title": "允许误差判定与取平均值", "text": "同一试样至少平行试验三次。当针入度在 50 至 149 之间时，三次读数的最大值与最小值之差不得大于 4 个单位。满足要求后取三次平均值并修约至整数作为最终结果。", "action": {"type": "show_summary"}}, {"id": "s10", "chapter": 4, "chapter_title": "五、极差判定与收尾维护", "title": "规范关机与标准针保养", "text": "试验完毕后，关闭照明和电源开关，取下标准针擦净沥青并装入保护套管，倒空玻璃浴皿擦干台面。本节教学结束，请切换到真机仿真或实操考核练习。", "action": {"type": "power_off"}}];
+
+const AudioEngine = {
+  el: new Audio(), ctx: null, muted: false, rate: 1.0, _raf: null,
+  init() {
+    this.el.preload = "auto";
+    this.el.setAttribute("playsinline", "true");
+    this.el.setAttribute("webkit-playsinline", "true");
+  },
+  unlock() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC && !this.ctx) this.ctx = new AC();
+      if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
+    } catch (e) {}
+  },
+  beep(freq = 880, dur = 0.06, vol = 0.14) {
+    if (this.muted) return;
+    try {
+      this.unlock();
+      if (!this.ctx) return;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = "sine"; osc.frequency.value = freq;
+      gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+      osc.connect(gain); gain.connect(this.ctx.destination);
+      osc.start(); osc.stop(this.ctx.currentTime + dur);
+    } catch (e) {}
+  },
+  stop() {
+    if (this._cancel) { this._cancel(); this._cancel = null; }
+    cancelAnimationFrame(this._raf);
+    this.el.onended = null; this.el.onerror = null;
+    this.el.pause(); this.el.currentTime = 0;
+  },
+  playStep(step, onProgress, onFallback, onStart) {
+    return new Promise((resolve) => {
+      this.stop();
+      let settled = false, started = false;
+      this._cancel = () => { settled = true; resolve(); };
+      const startAction = () => { if (!started) { started = true; onStart(); } };
+      const fallbackMs = Math.max(4500, Math.round((step.text.length * 260) / this.rate));
+      const runFallback = (reason) => {
+        cancelAnimationFrame(this._raf);
+        startAction();
+        if (onFallback) onFallback(reason);
+        const start = performance.now();
+        const tick = (now) => {
+          const p = Math.min(1, (now - start) / fallbackMs);
+          if (onProgress) onProgress(p);
+          if (p < 1) this._raf = requestAnimationFrame(tick);
+          else resolve();
+        };
+        this._raf = requestAnimationFrame(tick);
+      };
+      this.el.muted = this.muted;
+      const src = `./audio/${step.id}.mp3`;
+      const finish = () => {
+        if (settled) return; settled = true;
+        cancelAnimationFrame(this._raf);
+        if (onProgress) onProgress(1);
+        resolve();
+      };
+      this.el.src = src; this.el.playbackRate = this.rate;
+      const track = () => {
+        if (settled) return;
+        if (this.el.duration && isFinite(this.el.duration) && onProgress)
+          onProgress(Math.min(1, this.el.currentTime / this.el.duration));
+        this._raf = requestAnimationFrame(track);
+      };
+      this.el.onended = finish;
+      this.el.onerror = () => {
+        if (settled) return; settled = true;
+        runFallback("未检测到 ./audio/" + step.id + ".mp3（请先运行配音生成脚本），已切换匀速字幕模式。");
+      };
+      const p = this.el.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => { if (settled) return; startAction(); if (onFallback) onFallback(""); this._raf = requestAnimationFrame(track); })
+         .catch(() => { if (!settled) { settled = true; runFallback("浏览器暂未允许自动发声，点击“开始播放”可恢复人声。"); } });
+      } else { startAction(); this._raf = requestAnimationFrame(track); }
+    });
+  }
+};
+AudioEngine.init();
+
+
+const Machine = {
+  message: document.getElementById("result-banner").textContent.trim(),
+  leveled: false, power: false, lamp: false, timeSec: 5.0,
+  aligned: false, zeroed: false, running: false, sample: "70#",
+  penVal: 0.0, points: [], timerVal: 5.0, dirty: false, timer: null, demo: false,
+  flags: { leveled: false, alignedZero: false, pt1: false, pt3: false, cleaned: false },
+
+  cancel() {
+    clearInterval(this.timer);
+    if (this.running) {
+      this.running = false; this.penVal = 0; this.timerVal = this.timeSec;
+      this.message = "贯入已中断，请重新启动。";
+      if (this.onDone) this.onDone();
+      this.onDone = null;
+    }
+  },
+  reset() {
+    this.cancel();
+    this.leveled = false; this.power = false; this.lamp = false; this.timeSec = 5.0;
+    this.aligned = false; this.zeroed = false; this.running = false;
+    this.penVal = 0.0; this.points = []; this.timerVal = 5.0; this.dirty = false;
+    this.flags = { leveled: false, alignedZero: false, pt1: false, pt3: false, cleaned: false };
+    if (!this.demo) Exam.check();
+    this.render("已重置试验器，请重新调平并开机。");
+  },
+  levelUp() {
+    if (this.running) return;
+    this.leveled = true; this.flags.leveled = true; AudioEngine.beep(920, 0.08);
+    this.render("水准泡已居中调平。"); if (!this.demo) Exam.check();
+  },
+  togglePower(force) {
+    if (this.running) this.cancel();
+    this.power = typeof force === "boolean" ? force : !this.power;
+    AudioEngine.beep(this.power ? 1046 : 440, 0.09);
+    if (!this.power) { this.lamp = false; this.aligned = false; this.zeroed = false; }
+    this.render(this.power ? `电源已开启，定时器就绪 (${this.timeSec.toFixed(1)}s)。` : "电源已关闭。");
+  },
+  toggleLamp(force) {
+    if (!this.power) return;
+    this.lamp = typeof force === "boolean" ? force : !this.lamp;
+    AudioEngine.beep(840, 0.06);
+    this.render(this.lamp ? "照明灯已开启，便于观察针尖倒影。" : "照明灯已关闭。");
+  },
+  toggleTime() {
+    if (!this.power || this.running) return;
+    this.timeSec = this.timeSec === 5.0 ? 60.0 : 5.0;
+    this.timerVal = this.timeSec;
+    AudioEngine.beep(880, 0.06);
+    this.render(`贯入时间已切换为 ${this.timeSec.toFixed(1)} 秒。`);
+  },
+  alignNeedle() {
+    if (!this.power || this.running) return;
+    if (this.dirty) return this.render("请先擦净标准针，再重新对针。");
+    if (!this.lamp) return this.render("请先打开照明灯，观察针尖倒影。");
+    this.aligned = true; this.zeroed = false;
+    AudioEngine.beep(960, 0.06);
+    this.render("标准针尖已缓慢下调至与沥青表面倒影相切，请按【清零】。");
+  },
+  zeroMeter() {
+    if (!this.power || this.running) return;
+    if (this.dirty || !this.aligned) return this.render("请先擦净标准针并【对针】，再按【清零】。");
+    this.penVal = 0.0; this.zeroed = true;
+    if (this.aligned) this.flags.alignedZero = true;
+    AudioEngine.beep(1100, 0.07);
+    this.render("数显位移已清零 (0.0)，按【启动】释放标准针。");
+    if (!this.demo) Exam.check();
+  },
+  cleanNeedle() {
+    if (this.running) return;
+    if (this.dirty && this.flags.pt1) this.flags.cleaned = true;
+    this.dirty = false;
+    this.aligned = false; this.zeroed = false; this.penVal = 0.0;
+    AudioEngine.beep(760, 0.06);
+    this.render("已擦净标准针并移动盛样皿至新测点（间距≥10mm），请重新对针并清零。");
+    if (!this.demo) Exam.check();
+  },
+  summary() {
+    const avg = this.points.reduce((a,b)=>a+b,0)/3;
+    const diff = +(Math.max(...this.points) - Math.min(...this.points)).toFixed(1);
+    return `3点完成 [${this.points.join(", ")}] | 均值: ${Math.round(avg)} (0.1mm) | 极差: ${diff} (${diff<=4?"合格":"超差"})`;
+  },
+  startTest(onDone) {
+    if (!this.power || this.running) return;
+    if (this.dirty) return this.render("请先擦净标准针并换测点，再重新对针、清零。");
+    if (!this.leveled) return this.render("请先点击水准泡调平底座。");
+    if (!this.aligned || !this.zeroed) {
+      AudioEngine.beep(260, 0.25);
+      this.render("⚠ 错误：请先【对针】使针尖接触沥青表面并按【清零】后再启动！");
+      return;
+    }
+    if (this.points.length >= 3) this.points = [];
+    this.running = true; this.onDone = onDone;
+    AudioEngine.beep(1000, 0.08);
+    const baseMap = { "70#": 68.5, "sbs": 56.2, "90#": 89.4 };
+    let target = baseMap[this.sample] + (((this.points.length * 13) % 7) - 3) * 0.4;
+    if (this.demo) target = this.readings[this.points.length];
+    target = +target.toFixed(1);
+
+    const start = performance.now();
+    this.timer = setInterval(() => {
+      const p = Math.min(1, (performance.now() - start) / (this.timeSec * 1000));
+      this.timerVal = +(this.timeSec * (1 - p)).toFixed(1);
+      this.penVal = +(target * Math.pow(p, 0.65)).toFixed(1);
+      this.render(`正在贯入... 剩余 ${this.timerVal.toFixed(1)} s`);
+      if (p >= 1) {
+        clearInterval(this.timer);
+        this.running = false;
+        this.dirty = true; this.zeroed = false;
+        this.timerVal = this.timeSec;
+        this.penVal = target;
+        this.points.push(target);
+        if (this.timeSec === 5) this.flags.pt1 = true;
+        if (this.points.length >= 3 && this.flags.cleaned) this.flags.pt3 = true;
+        AudioEngine.beep(1320, 0.14);
+        this.render(this.points.length === 3 ? this.summary() : `第 ${this.points.length} 点完成：${target} (0.1mm)。请擦净标准针，再换测点。`);
+        if (!this.demo) Exam.check();
+        this.onDone = null;
+        if (onDone) onDone();
+      }
+    }, 50);
+  },
+  render(msg) {
+    document.getElementById("bubble-dot").classList.toggle("ok", this.leveled);
+    const lt = document.getElementById("level-txt");
+    lt.textContent = this.leveled ? "已调平 ✓" : "未调平";
+    lt.style.color = this.leveled ? "var(--ok)" : "var(--danger)";
+    document.getElementById("btn-power").classList.toggle("on", this.power);
+    document.getElementById("btn-lamp").classList.toggle("on", this.lamp);
+    document.getElementById("lamp-glow").classList.toggle("on", this.lamp);
+    document.getElementById("led-timer").textContent = this.power ? this.timerVal.toFixed(1) + "s" : "----";
+    document.getElementById("disp-pen").textContent = this.power ? this.penVal.toFixed(1) : "---";
+    document.getElementById("disp-pts").textContent = `已测: ${this.points.length} / 3 点`;
+    const rodTop = !this.aligned ? 20 : 46 + (this.penVal / 100) * 24;
+    document.getElementById("needle-rod").style.top = rodTop + "px";
+    document.getElementById("stage-status").textContent = this.power ? `试样:${this.sample} | ${this.aligned?"已对针":"未对针"} | ${this.leveled?"已调平":"未调平"}` : "未开机 · 请先调平水准泡";
+    if (msg) this.message = msg;
+    if (this.message) document.getElementById("result-banner").textContent = this.message;
+  }
+};
+
+// Keep the tutorial independent from student readings and assessment credit.
+const Demo = {
+  ...Machine, demo: true, readings: [68.5, 69.2, 67.8],
+  prepare(i) {
+    this.cancel();
+    // Seeking directly to a chapter must reconstruct the preceding operations.
+    const done = new Set(SCRIPT.slice(0, i).map(s => s.action.type));
+    this.flags = {};
+    this.power = this.lamp = done.has("power_and_light");
+    this.leveled = done.has("level_up");
+    this.aligned = done.has("align_and_zero");
+    this.points = this.readings.slice(0, done.has("run_remaining") ? 3 : done.has("run_test") ? 1 : 0);
+    this.dirty = this.points.length > 0;
+    this.zeroed = this.aligned && !this.dirty;
+    this.penVal = this.dirty ? this.points[this.points.length-1] : 0;
+    this.render(this.points.length === 3 ? this.summary() : "教学演示 · " + SCRIPT[i].title);
+  }
+};
+
+const Player = {
+  idx: 0, playing: false, runId: 0,
+  sleep(ms) { return new Promise(r => setTimeout(r, ms)); },
+  async runAction(act, myRun) {
+    document.querySelectorAll(".hl-ring").forEach(e => e.classList.remove("hl-ring"));
+    if (!act || this.runId !== myRun) return;
+    if (act.type === "highlight") document.getElementById(act.target === "panel" ? "front-panel" : "bath-visual").classList.add("hl-ring");
+    else if (act.type === "level_up") Demo.levelUp();
+    else if (act.type === "power_and_light") { Demo.togglePower(true); await this.sleep(400); if (this.runId === myRun) Demo.toggleLamp(true); }
+    else if (act.type === "check_time") { Demo.timeSec = 5.0; Demo.timerVal = 5.0; Demo.render("已核对标准贯入时间 5.0 秒。"); }
+    else if (act.type === "align_and_zero") { Demo.alignNeedle(); await this.sleep(600); if (this.runId === myRun) Demo.zeroMeter(); }
+    else if (act.type === "run_test") { await new Promise(r => Demo.startTest(r)); }
+    else if (act.type === "run_remaining") {
+      while (Demo.points.length < 3 && this.runId === myRun) {
+        Demo.cleanNeedle(); await this.sleep(350);
+        if (this.runId !== myRun) return;
+        Demo.alignNeedle(); await this.sleep(350);
+        if (this.runId !== myRun) return;
+        Demo.zeroMeter(); await this.sleep(300);
+        if (this.runId !== myRun) return;
+        await new Promise(r => Demo.startTest(r));
+      }
+    }
+    else if (act.type === "show_summary") {
+      Demo.render(Demo.summary());
+      document.getElementById("result-banner").classList.add("hl-ring");
+    }
+    else if (act.type === "power_off") { await this.sleep(600); if (this.runId === myRun) Demo.togglePower(false); }
+  },
+  updateUI(step) {
+    document.getElementById("vid-chapter").textContent = step.chapter_title;
+    document.getElementById("vid-step-counter").textContent = `${this.idx + 1} / ${SCRIPT.length}`;
+    document.getElementById("vid-subtitle").textContent = step.text;
+    document.getElementById("vid-progress").style.width = "0%";
+    document.querySelectorAll(".pill").forEach(p => p.classList.toggle("active", Number(p.dataset.ch) === step.chapter));
+  },
+  async playFrom(i) {
+    AudioEngine.unlock();
+    this.idx = Math.max(0, Math.min(SCRIPT.length - 1, i));
+    this.playing = true; const myRun = ++this.runId;
+    Demo.prepare(this.idx);
+    document.getElementById("vid-fallback-note").classList.add("hidden");
+    document.getElementById("btn-play").textContent = "⏸ 暂停播放";
+    while (this.playing && this.idx < SCRIPT.length && this.runId === myRun) {
+      const step = SCRIPT[this.idx]; this.updateUI(step);
+      const fb = document.getElementById("vid-fallback-note");
+      let action;
+      // Begin motion only after the narration has started. Advance when both finish.
+      await AudioEngine.playStep(step, p => { if (this.runId === myRun) document.getElementById("vid-progress").style.width = Math.round(p*100)+"%"; },
+        m => { if (m) { fb.textContent = m; fb.classList.remove("hidden"); } else fb.classList.add("hidden"); },
+        () => { action = this.runAction(step.action, myRun); });
+      await action;
+      if (!this.playing || this.runId !== myRun) break;
+      const next = SCRIPT[this.idx + 1]; const isEnd = !next || next.chapter !== step.chapter;
+      await this.sleep(isEnd ? 1000 : 600);
+      if (!this.playing || this.runId !== myRun) break;
+      if (isEnd && document.getElementById("chk-pause-ch").checked && next) { this.idx++; this.pause(); this.updateUI(SCRIPT[this.idx]); break; }
+      this.idx++;
+    }
+    if (this.idx >= SCRIPT.length && this.runId === myRun) { this.playing = false; this.idx = 0; document.getElementById("btn-play").textContent = "▶ 重新播放"; }
+  },
+  pause() { this.playing = false; this.runId++; Demo.cancel(); AudioEngine.stop(); document.getElementById("btn-play").textContent = "▶ 继续播放"; }
+};
+
+const Exam = {
+  tasks: [
+    { key: "leveled", label: "第 1 关：点击水准泡完成底座调平" },
+    { key: "alignedZero", label: "第 2 关：开机开灯，完成【对针】并【清零】" },
+    { key: "pt1", label: "第 3 关：按【启动】完成第 1 点 5 秒贯入测试" },
+    { key: "cleaned", label: "第 4 关：点击【擦净标准针】更换测点" },
+    { key: "pt3", label: "第 5 关：完成 3 点平行测试并输出极差判定结果" }
+  ],
+  check() {
+    let done = 0;
+    document.getElementById("exam-tasks").innerHTML = this.tasks.map(t => {
+      const ok = !!Machine.flags[t.key]; if (ok) done++;
+      return `<div class="task-item ${ok?"done":""}"><span>${ok?"✅":"⬜"}</span><span>${t.label}</span></div>`;
+    }).join("");
+    const score = done * 20;
+    document.getElementById("exam-score-tag").textContent = `得分：${score} / 100`;
+    const cert = document.getElementById("exam-cert");
+    if (done === this.tasks.length) {
+      if (cert.classList.contains("hidden")) this.finished = new Date().toLocaleString("zh-CN");
+      cert.classList.remove("hidden");
+      cert.innerHTML = `<div style="font-weight:800;color:var(--brand);margin-bottom:5px;">🎓 SYD-2801F 针入度试验实操考核凭证</div>
+        <div style="font-size:12.5px;line-height:1.7;">学生：<strong class="name"></strong> | 学号：<strong class="id"></strong><br/>成绩：<strong>100 分</strong> | 完成时间：${this.finished}</div>`;
+      cert.querySelector(".name").textContent = document.getElementById("stu-name").value || "未填写";
+      cert.querySelector(".id").textContent = document.getElementById("stu-id").value || "未填写";
+    } else cert.classList.add("hidden");
+  }
+};
+
+(function init() {
+  const pills = document.getElementById("chapter-pills"); const seen = new Set();
+  SCRIPT.forEach((s, idx) => { if (!seen.has(s.chapter)) { seen.add(s.chapter); const b = document.createElement("button"); b.type="button"; b.className="pill"+(s.chapter===0?" active":""); b.dataset.ch=s.chapter; b.textContent=s.chapter_title; b.onclick=()=>Player.playFrom(idx); pills.appendChild(b); } });
+  document.querySelectorAll(".nav-item").forEach(btn => btn.onclick = () => {
+    const tab = btn.dataset.tab; if (tab !== "video" && Player.playing) Player.pause();
+    document.querySelectorAll(".nav-item").forEach(n => n.classList.toggle("active", n === btn));
+    ["video","sim","exam","manual"].forEach(k => document.getElementById("panel-"+k).classList.toggle("hidden", tab !== k));
+    document.getElementById("gauge-container").classList.toggle("hidden", tab === "manual");
+    document.getElementById("gauge-container").inert = tab === "video";
+    if (tab === "video") {
+      Machine.cancel();
+      if (!Player.playing) Demo.render();
+    } else {
+      document.querySelectorAll(".hl-ring").forEach(e => e.classList.remove("hl-ring"));
+      Machine.render();
+    }
+    if (tab === "exam") Exam.check();
+  });
+  document.getElementById("btn-play").onclick = () => Player.playing ? Player.pause() : Player.playFrom(Player.idx);
+  document.getElementById("btn-prev").onclick = () => Player.playFrom(Player.idx - 1);
+  document.getElementById("btn-next").onclick = () => Player.playFrom(Player.idx + 1);
+  document.getElementById("sel-rate").onchange = e => { AudioEngine.rate = parseFloat(e.target.value); AudioEngine.el.playbackRate = AudioEngine.rate; };
+  document.getElementById("btn-mute").onclick = e => { AudioEngine.muted = !AudioEngine.muted; e.target.classList.toggle("muted", AudioEngine.muted); e.target.textContent = AudioEngine.muted ? "🔇 已静音" : "🔊 语音开"; AudioEngine.el.muted = AudioEngine.muted; };
+  document.getElementById("level-box").onclick = () => Machine.levelUp();
+  document.getElementById("btn-power").onclick = () => Machine.togglePower();
+  document.getElementById("btn-lamp").onclick = () => Machine.toggleLamp();
+  document.getElementById("btn-time").onclick = () => Machine.toggleTime();
+  document.getElementById("btn-align").onclick = () => Machine.alignNeedle();
+  document.getElementById("btn-zero").onclick = () => Machine.zeroMeter();
+  document.getElementById("btn-start").onclick = () => Machine.startTest();
+  document.getElementById("btn-clean-needle").onclick = () => Machine.cleanNeedle();
+  document.getElementById("btn-clean-exam").onclick = () => Machine.cleanNeedle();
+  document.querySelectorAll("#stu-name, #stu-id").forEach(inp => inp.oninput = () => Exam.check());
+  document.getElementById("btn-reset-sim").onclick = () => Machine.reset();
+  document.querySelectorAll(".env-chip").forEach(c => c.onclick = () => {
+    document.querySelectorAll(".env-chip").forEach(x => x.classList.toggle("active", x === c));
+    Machine.sample = c.dataset.sample; Machine.reset(); Machine.render(`已切换试样：${Machine.sample}。`);
+  });
+  document.querySelectorAll(".p-in").forEach(inp => inp.oninput = () => {
+    const vals = [...document.querySelectorAll(".p-in")].map(i => parseFloat(i.value)).filter(v => !isNaN(v));
+    if (vals.length !== 3) {
+      document.getElementById("p-avg").textContent = "—";
+      document.getElementById("p-judge").textContent = "待输入";
+    } else {
+      const avg = Math.round(vals.reduce((a,b)=>a+b,0)/3);
+      const diff = +(Math.max(...vals) - Math.min(...vals)).toFixed(1);
+      document.getElementById("p-avg").textContent = avg + " (0.1mm)";
+      document.getElementById("p-judge").textContent = `极差 ${diff} (${diff<=4?"合格":"超差"})`;
+    }
+  });
+  Machine.render(); Exam.check();
+})();
+</script>
+</body>
+</html>
